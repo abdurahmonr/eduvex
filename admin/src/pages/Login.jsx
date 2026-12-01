@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { School, Lock, Mail, AlertCircle, ArrowRight, Key } from 'lucide-react';
-import { getSupabaseConfig, saveSupabaseConfig } from '../api/supabase';
+import { School, Lock, Mail, AlertCircle, ArrowRight } from 'lucide-react';
+import { getSupabaseConfig } from '../api/supabase';
 import { saveCredentialToBrowser } from '../lib/session';
 
 export default function Login() {
@@ -13,11 +13,7 @@ export default function Login() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  // Supabase sozlamalar modali
-  const [isConfigOpen, setIsConfigOpen] = useState(false);
-  const config = getSupabaseConfig();
-  const [cfgUrl, setCfgUrl] = useState(config.url);
-  const [cfgKey, setCfgKey] = useState(config.key);
+  const { isConfigured } = getSupabaseConfig();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -33,13 +29,6 @@ export default function Login() {
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleSaveConfig = (e) => {
-    e.preventDefault();
-    saveSupabaseConfig(cfgUrl, cfgKey);
-    setIsConfigOpen(false);
-    window.location.reload();
   };
 
   return (
@@ -118,74 +107,16 @@ export default function Login() {
             </button>
           </form>
 
-          {/* Pastki yordam havolalari */}
+          {/* Pastki holat yozuvi */}
           <div className="mt-5 pt-4 border-t border-stone-100 flex items-center justify-between text-[11px] text-stone-500">
-            <button
-              type="button"
-              onClick={() => setIsConfigOpen(true)}
-              className="text-stone-500 hover:text-stone-900 inline-flex items-center gap-1 cursor-pointer transition-colors"
-            >
-              <Key className="w-3 h-3 text-stone-400" strokeWidth={1.5} />
-              <span>Supabase sozlash</span>
-            </button>
+            <span className="inline-flex items-center gap-1.5 text-stone-500">
+              <span className={`w-1.5 h-1.5 rounded-full ${isConfigured ? 'bg-emerald-600' : 'bg-amber-500'}`} />
+              <span>{isConfigured ? 'Supabase: Ulangan' : 'Supabase: Ulanmagan'}</span>
+            </span>
             <span className="text-stone-400">v2.0 Minimalist</span>
           </div>
         </div>
       </div>
-
-      {/* Supabase Config Modal */}
-      {isConfigOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/40 backdrop-blur-sm">
-          <div className="bg-white rounded-lg border border-stone-200 shadow-md w-full max-w-md p-5">
-            <h3 className="text-sm font-semibold text-stone-900 mb-1">Supabase API sozlamalari</h3>
-            <p className="text-xs text-stone-500 mb-4 leading-relaxed">
-              Agar Supabase serveringiz o'zgargan bo'lsa, bu yerdan yangi URL va Anon Keyni saqlashingiz mumkin.
-            </p>
-
-            <form onSubmit={handleSaveConfig} className="space-y-3">
-              <div>
-                <label className="block text-xs font-medium text-stone-700 mb-1">Project URL</label>
-                <input
-                  type="url"
-                  required
-                  placeholder="https://xyz.supabase.co"
-                  value={cfgUrl}
-                  onChange={(e) => setCfgUrl(e.target.value)}
-                  className="w-full px-3 py-1.5 border border-stone-200 rounded-md text-xs font-mono focus:outline-none focus:border-[#1B4332] focus:ring-1 focus:ring-[#1B4332]/20 text-stone-900"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-stone-700 mb-1">Anon Key</label>
-                <textarea
-                  rows={4}
-                  required
-                  placeholder="eyJhbG..."
-                  value={cfgKey}
-                  onChange={(e) => setCfgKey(e.target.value)}
-                  className="w-full px-3 py-1.5 border border-stone-200 rounded-md text-xs font-mono focus:outline-none focus:border-[#1B4332] focus:ring-1 focus:ring-[#1B4332]/20 text-stone-900"
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2 border-t border-stone-100">
-                <button
-                  type="button"
-                  onClick={() => setIsConfigOpen(false)}
-                  className="px-3 py-1.5 text-xs text-stone-700 hover:bg-stone-50 rounded-md cursor-pointer border border-stone-200 transition-colors"
-                >
-                  Yopish
-                </button>
-                <button
-                  type="submit"
-                  className="px-3 py-1.5 text-xs font-medium text-white bg-[#1B4332] hover:bg-[#143326] rounded-md shadow-xs transition-colors cursor-pointer"
-                >
-                  Saqlash
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

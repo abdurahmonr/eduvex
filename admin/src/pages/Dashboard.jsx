@@ -15,7 +15,9 @@ import {
   CheckCircle2, 
   PhoneCall, 
   BookOpen,
-  DoorOpen
+  DoorOpen,
+  DollarSign,
+  TrendingDown
 } from 'lucide-react';
 
 export default function Dashboard({ setCurrentTab }) {
@@ -225,6 +227,57 @@ export default function Dashboard({ setCurrentTab }) {
             <span className="text-[11px] font-medium text-stone-500 group-hover:text-stone-900 transition-colors inline-flex items-center gap-0.5">
               Guruhlar &rarr;
             </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Moliya & Xarajatlar Balansi (Tushum, Xarajat, Sof Foyda) */}
+      <div className="bg-white p-4 rounded-lg border border-stone-200/90 shadow-2xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-100">
+          <div>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-stone-500">
+              Joriy Oy Moliya Balansi ({data.currentMonth || 'Bu oy'})
+            </h3>
+            <p className="text-xs text-stone-600 mt-0.5">
+              O'quv markaz tushumlari, xarajatlar va oylik sof foyda ko'rsatkichi
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => goTo('payments')}
+              className="px-2.5 py-1 text-xs text-stone-700 hover:text-stone-900 hover:bg-stone-50 rounded border border-stone-200 cursor-pointer font-medium"
+            >
+              To'lovlar &rarr;
+            </button>
+            <button
+              onClick={() => goTo('expenses')}
+              className="px-2.5 py-1 text-xs text-white bg-[#1B4332] hover:bg-[#143326] rounded cursor-pointer font-medium"
+            >
+              Xarajatlar &rarr;
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-3">
+          <div className="p-3 bg-emerald-50/60 rounded-md border border-emerald-100">
+            <span className="text-[11px] font-medium text-emerald-800">Oylik Tushum (Kassa)</span>
+            <p className="text-lg font-bold text-emerald-700 font-mono tabular-nums mt-0.5">
+              +{new Intl.NumberFormat('uz-UZ').format(data.monthlyRevenue || 0)} so'm
+            </p>
+          </div>
+          <div className="p-3 bg-rose-50/60 rounded-md border border-rose-100">
+            <span className="text-[11px] font-medium text-rose-800">Oylik Xarajatlar</span>
+            <p className="text-lg font-bold text-rose-700 font-mono tabular-nums mt-0.5">
+              -{new Intl.NumberFormat('uz-UZ').format(data.monthlyExpenses || 0)} so'm
+            </p>
+          </div>
+          <div className="p-3 bg-stone-50 rounded-md border border-stone-200">
+            <span className="text-[11px] font-medium text-stone-700">Sof Foyda</span>
+            <p className={`text-lg font-bold font-mono tabular-nums mt-0.5 ${
+              (data.netProfit || 0) >= 0 ? 'text-stone-900' : 'text-rose-600'
+            }`}>
+              {new Intl.NumberFormat('uz-UZ').format(data.netProfit || 0)} so'm
+            </p>
           </div>
         </div>
       </div>

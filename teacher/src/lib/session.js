@@ -1,8 +1,8 @@
-// 20 daqiqa (millisekundlarda: 20 * 60 * 1000 = 1,200,000 ms)
-export const SESSION_TIMEOUT_MS = 20 * 60 * 1000;
+// 2 kun (millisekundlarda: 2 * 24 * 60 * 60 * 1000 = 172,800,000 ms)
+export const SESSION_TIMEOUT_MS = 2 * 24 * 60 * 60 * 1000;
 
 /**
- * Sessiya muddati (20 daqiqa) tugaganligini tekshirish
+ * Sessiya muddati (2 kun) tugaganligini tekshirish
  * @param {string} storageKey 
  * @returns {boolean}
  */
@@ -31,7 +31,7 @@ export function clearSession(storageKey) {
 }
 
 /**
- * Foydalanuvchi faolligini, sahifa yopilishini va 20 daqiqa vaqtini kuzatuvchi funksiya
+ * Foydalanuvchi faolligini, sahifa yopilishini va 2 kun vaqtini kuzatuvchi funksiya
  * @param {string} storageKey 
  * @param {Function} onExpire 
  * @returns {Function} cleanup funksiyasi
@@ -65,7 +65,7 @@ export function setupSessionHeartbeat(storageKey, onExpire) {
     if (document.visibilityState === 'hidden') {
       touchSession(storageKey);
     } else if (document.visibilityState === 'visible') {
-      // Qayta sahifaga qaytilganda 20 daqiqa o'tib ketgan bo'lsa darhol logout qilish
+      // Qayta sahifaga qaytilganda 2 kun o'tib ketgan bo'lsa darhol logout qilish
       if (isSessionExpired(storageKey)) {
         if (typeof onExpire === 'function') {
           onExpire();

@@ -9,7 +9,6 @@ import {
   CheckCircle2, 
   AlertCircle, 
   ArrowRight, 
-  ExternalLink, 
   ShieldCheck 
 } from 'lucide-react';
 import { submitLead, supabase } from './lib/supabase';
@@ -68,7 +67,11 @@ export default function App() {
     setLoading(true);
     setError('');
     try {
-      await submitLead(formData);
+      const chosenCourse = formData.course_name || courses[0]?.title || 'Umumiy qabul';
+      await submitLead({
+        ...formData,
+        course_name: chosenCourse
+      });
       setSuccess(true);
       setFormData({
         name: '',
@@ -94,7 +97,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#FAF9F6] text-stone-900 font-sans selection:bg-[#1B4332] selection:text-white">
       {/* 1. Header & Navigation */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-xs border-b border-stone-200/90">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200/90">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-md bg-[#1B4332] flex items-center justify-center text-white shadow-xs">
@@ -112,40 +115,7 @@ export default function App() {
             <a href="#apply-section" className="hover:text-stone-900 transition-colors">Qabul</a>
           </nav>
 
-          <div className="flex items-center gap-2">
-            <a
-              href="http://localhost:3001"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-stone-700 bg-white hover:bg-stone-50 rounded-md transition-colors border border-stone-200"
-              title="Admin CRM & ERP"
-            >
-              <span>Admin</span>
-              <ExternalLink className="w-3 h-3 text-stone-400" strokeWidth={1.5} />
-            </a>
-
-            <a
-              href="http://localhost:3002"
-              target="_blank"
-              rel="noreferrer"
-              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-stone-700 bg-white hover:bg-stone-50 rounded-md transition-colors border border-stone-200"
-              title="Direktor Boshqaruvi"
-            >
-              <span>Direktor</span>
-              <ExternalLink className="w-3 h-3 text-stone-400" strokeWidth={1.5} />
-            </a>
-
-            <a
-              href="http://localhost:3003"
-              target="_blank"
-              rel="noreferrer"
-              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-stone-700 bg-white hover:bg-stone-50 rounded-md transition-colors border border-stone-200"
-              title="Ustoz Portali"
-            >
-              <span>Ustoz</span>
-              <ExternalLink className="w-3 h-3 text-stone-400" strokeWidth={1.5} />
-            </a>
-
+          <div className="flex items-center gap-3">
             <button
               onClick={() => scrollToApply()}
               className="px-3.5 py-1.5 text-xs font-medium text-white bg-[#1B4332] hover:bg-[#143326] rounded-md transition-colors cursor-pointer shadow-xs"
@@ -454,11 +424,6 @@ export default function App() {
             <span className="font-medium text-stone-900">Kelajak Ta'lim O'quv Markazi</span>
           </div>
           <p className="tabular-nums">© 2026 Barcha huquqlar himoyalangan. sayt.uz</p>
-          <div className="flex items-center gap-4">
-            <a href="http://localhost:3001" className="hover:text-stone-900 transition-colors">Admin Panel</a>
-            <a href="http://localhost:3002" className="hover:text-stone-900 transition-colors">Direktor Paneli</a>
-            <a href="http://localhost:3003" className="hover:text-stone-900 transition-colors">Ustoz Paneli</a>
-          </div>
         </div>
       </footer>
     </div>

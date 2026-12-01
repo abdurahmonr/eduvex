@@ -10,27 +10,35 @@ import {
   Users, 
   Building2, 
   ExternalLink, 
-  Globe 
+  Globe,
+  TrendingDown,
+  X 
 } from 'lucide-react';
 
-export default function Sidebar({ currentTab, setCurrentTab, badges = {} }) {
+export default function Sidebar({ currentTab, setCurrentTab, mobileOpen = false, setMobileOpen }) {
   const location = useLocation();
+
+  const handleItemClick = (itemId) => {
+    if (setCurrentTab) setCurrentTab(itemId);
+    if (setMobileOpen) setMobileOpen(false);
+  };
 
   const coreMenuItems = [
     { id: 'dashboard', path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'admins', path: '/admins', label: 'Adminlar Boshqaruvi', icon: ShieldCheck, badge: badges.admins },
-    { id: 'teachers', path: '/teachers', label: 'O\'qituvchilar', icon: GraduationCap, badge: badges.teachers },
-    { id: 'groups', path: '/groups', label: 'Guruhlar & Kurslar', icon: Layers, badge: badges.groups },
+    { id: 'branches', path: '/branches', label: 'Filiallar Tizimi', icon: Building2 },
+    { id: 'admins', path: '/admins', label: 'Adminlar Boshqaruvi', icon: ShieldCheck },
+    { id: 'teachers', path: '/teachers', label: 'O\'qituvchilar', icon: GraduationCap },
+    { id: 'groups', path: '/groups', label: 'Guruhlar & Kurslar', icon: Layers },
   ];
 
   const monitoringMenuItems = [
     { id: 'finances', path: '/finances', label: 'Moliya & To\'lovlar', icon: DollarSign },
-    { id: 'debtors', path: '/debtors', label: 'Qarzdorlar Nazorati', icon: AlertCircle, badge: badges.debtors },
-    { id: 'leads', path: '/leads', label: 'Qabul & Lidlar (CRM)', icon: Users, badge: badges.leads },
+    { id: 'expenses', path: '/expenses', label: 'Xarajatlar Nazorati', icon: TrendingDown },
+    { id: 'debtors', path: '/debtors', label: 'Qarzdorlar Nazorati', icon: AlertCircle },
+    { id: 'leads', path: '/leads', label: 'Qabul & Lidlar (CRM)', icon: Users },
   ];
 
   const isItemActive = (item) => {
-    if (currentTab) return currentTab === item.id;
     if (item.path === '/dashboard') {
       return location.pathname === '/dashboard' || location.pathname === '/';
     }
@@ -38,20 +46,42 @@ export default function Sidebar({ currentTab, setCurrentTab, badges = {} }) {
   };
 
   return (
-    <aside className="w-60 bg-white border-r border-stone-200/90 flex flex-col shrink-0 select-none">
-      {/* Brand Logo */}
-      <NavLink
-        to="/dashboard"
-        className="h-14 flex items-center gap-2.5 px-4 border-b border-stone-200/90 hover:bg-stone-50/70 transition-colors"
-      >
-        <div className="w-7 h-7 rounded-md bg-[#1B4332] text-white flex items-center justify-center shadow-xs">
-          <Building2 className="w-4 h-4" strokeWidth={1.5} />
+    <>
+      {/* Mobile backdrop */}
+      {mobileOpen && (
+        <div 
+          className="fixed inset-0 bg-stone-900/40 z-40 md:hidden backdrop-blur-sm transition-opacity"
+          onClick={() => setMobileOpen && setMobileOpen(false)}
+        />
+      )}
+
+      <aside className={`
+        fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-stone-200/90 flex flex-col shrink-0 select-none transition-transform duration-200 ease-in-out md:static md:w-60 md:translate-x-0 h-full
+        ${mobileOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full md:translate-x-0'}
+      `}>
+        {/* Brand Logo & Mobile Close */}
+        <div className="h-14 flex items-center justify-between px-4 border-b border-stone-200/90 shrink-0">
+          <NavLink
+            to="/dashboard"
+            onClick={() => setMobileOpen && setMobileOpen(false)}
+            className="flex items-center gap-2.5 hover:bg-stone-50/70 transition-colors"
+          >
+            <div className="w-7 h-7 rounded-md bg-[#1B4332] text-white flex items-center justify-center shadow-xs">
+              <Building2 className="w-4 h-4" strokeWidth={1.5} />
+            </div>
+            <div className="flex items-center gap-1.5">
+              <h1 className="font-semibold text-stone-900 text-xs tracking-tight">director</h1>
+            </div>
+          </NavLink>
+
+          <button
+            onClick={() => setMobileOpen && setMobileOpen(false)}
+            className="md:hidden p-1.5 text-stone-400 hover:text-stone-700 hover:bg-stone-100 rounded-md transition-colors cursor-pointer"
+            aria-label="Menyuni yopish"
+          >
+            <X className="w-4 h-4" strokeWidth={1.5} />
+          </button>
         </div>
-        <div className="flex items-center gap-1.5">
-          <h1 className="font-semibold text-stone-900 text-xs tracking-tight">Direktor Kabineti</h1>
-          <span className="text-[10px] font-medium text-emerald-800 bg-emerald-50 border border-emerald-200/60 px-1.5 py-0.5 rounded">Boshqaruv</span>
-        </div>
-      </NavLink>
 
       {/* Navigation */}
       <div className="flex-1 py-3 px-2 space-y-4 overflow-y-auto">
@@ -68,7 +98,7 @@ export default function Sidebar({ currentTab, setCurrentTab, badges = {} }) {
                 <NavLink
                   key={item.id}
                   to={item.path}
-                  onClick={() => setCurrentTab && setCurrentTab(item.id)}
+                  onClick={() => handleItemClick(item.id)}
                   className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs transition-colors cursor-pointer group ${
                     active
                       ? 'bg-stone-100 text-stone-900 font-medium border-l-2 border-[#1B4332]'
@@ -79,11 +109,6 @@ export default function Sidebar({ currentTab, setCurrentTab, badges = {} }) {
                     <Icon className={`w-4 h-4 ${active ? 'text-stone-900' : 'text-stone-400 group-hover:text-stone-600'}`} strokeWidth={1.5} />
                     <span>{item.label}</span>
                   </div>
-                  {item.badge !== undefined && item.badge !== null && item.badge !== 0 && (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-stone-200/70 text-stone-600 font-medium">
-                      {item.badge}
-                    </span>
-                  )}
                 </NavLink>
               );
             })}
@@ -103,7 +128,7 @@ export default function Sidebar({ currentTab, setCurrentTab, badges = {} }) {
                 <NavLink
                   key={item.id}
                   to={item.path}
-                  onClick={() => setCurrentTab && setCurrentTab(item.id)}
+                  onClick={() => handleItemClick(item.id)}
                   className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs transition-colors cursor-pointer group ${
                     active
                       ? 'bg-stone-100 text-stone-900 font-medium border-l-2 border-[#1B4332]'
@@ -114,11 +139,6 @@ export default function Sidebar({ currentTab, setCurrentTab, badges = {} }) {
                     <Icon className={`w-4 h-4 ${active ? 'text-stone-900' : 'text-stone-400 group-hover:text-stone-600'}`} strokeWidth={1.5} />
                     <span>{item.label}</span>
                   </div>
-                  {item.badge !== undefined && item.badge !== null && item.badge !== 0 && (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-medium">
-                      {item.badge}
-                    </span>
-                  )}
                 </NavLink>
               );
             })}
@@ -152,7 +172,7 @@ export default function Sidebar({ currentTab, setCurrentTab, badges = {} }) {
             >
               <div className="flex items-center gap-2.5">
                 <Globe className="w-4 h-4 text-stone-400 group-hover:text-stone-600" strokeWidth={1.5} />
-                <span>Admin Paneli</span>
+                <span>admin</span>
               </div>
               <ExternalLink className="w-3.5 h-3.5 text-stone-400" strokeWidth={1.5} />
             </a>
@@ -165,7 +185,7 @@ export default function Sidebar({ currentTab, setCurrentTab, badges = {} }) {
             >
               <div className="flex items-center gap-2.5">
                 <Globe className="w-4 h-4 text-stone-400 group-hover:text-stone-600" strokeWidth={1.5} />
-                <span>Ustoz Paneli</span>
+                <span>teacher</span>
               </div>
               <ExternalLink className="w-3.5 h-3.5 text-stone-400" strokeWidth={1.5} />
             </a>
@@ -174,9 +194,10 @@ export default function Sidebar({ currentTab, setCurrentTab, badges = {} }) {
       </div>
 
       {/* Footer Info */}
-      <div className="p-3 border-t border-stone-200/90 text-center">
-        <p className="text-[11px] text-stone-400 font-mono">© 2026 EduCRM • Direktor</p>
+      <div className="p-3 border-t border-stone-200/90 text-center shrink-0">
+        <p className="text-[11px] text-stone-400 font-mono">© 2026 director</p>
       </div>
     </aside>
-  );
+  </>
+);
 }

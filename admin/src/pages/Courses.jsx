@@ -92,7 +92,11 @@ export default function Courses() {
       showAlert('Kurs tizimdan o\'chirildi');
       setDeleteTarget(null);
     } catch (err) {
-      showAlert(err.message, 'error');
+      if (err.message && err.message.includes('foreign key constraint')) {
+        showAlert("Ushbu kursga biriktirilgan guruhlar mavjud. Avval guruhlarni boshqa kursga o'tkazing yoki o'chiring.", 'error');
+      } else {
+        showAlert(err.message || "Kursni o'chirishda xatolik yuz berdi", 'error');
+      }
     } finally {
       setDeleting(false);
     }
@@ -151,8 +155,8 @@ export default function Courses() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-stone-50/60 text-stone-500 font-medium uppercase tracking-wider border-b border-stone-200/80">
+            <table className="w-full text-left text-xs min-w-[650px]">
+              <thead className="bg-stone-50/60 text-stone-500 font-medium uppercase tracking-wider border-b border-stone-200/80 whitespace-nowrap">
                 <tr>
                   <th className="px-4 py-2.5">№</th>
                   <th className="px-4 py-2.5">Kurs nomi</th>
@@ -164,25 +168,25 @@ export default function Courses() {
               <tbody className="divide-y divide-stone-100 text-stone-700">
                 {filteredCourses.map((course, index) => (
                   <tr key={course.id} className="hover:bg-stone-50/60 transition-colors">
-                    <td className="px-4 py-3.5 font-mono text-stone-400 tabular-nums">{index + 1}</td>
-                    <td className="px-4 py-3.5 font-medium text-stone-900 flex items-center gap-2.5">
+                    <td className="px-4 py-3.5 font-mono text-stone-400 tabular-nums whitespace-nowrap">{index + 1}</td>
+                    <td className="px-4 py-3.5 font-medium text-stone-900 flex items-center gap-2.5 whitespace-nowrap">
                       <div className="w-8 h-8 rounded-md bg-stone-100 border border-stone-200/60 flex items-center justify-center text-stone-600">
                         <BookOpen className="w-4 h-4" strokeWidth={1.5} />
                       </div>
                       <span>{course.name}</span>
                     </td>
-                    <td className="px-4 py-3.5">
+                    <td className="px-4 py-3.5 whitespace-nowrap">
                       <span className="font-mono tabular-nums font-semibold text-stone-900">
                         {formatPrice(course.price)}
                       </span>
                     </td>
-                    <td className="px-4 py-3.5">
+                    <td className="px-4 py-3.5 whitespace-nowrap">
                       <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-stone-100 text-stone-700 font-medium border border-stone-200/60 tabular-nums text-[11px]">
                         <Layers className="w-3 h-3 text-stone-500" strokeWidth={1.5} />
                         {course.groups_count || 0} ta guruh
                       </span>
                     </td>
-                    <td className="px-4 py-3.5 text-right">
+                    <td className="px-4 py-3.5 text-right whitespace-nowrap">
                       <div className="inline-flex items-center gap-1">
                         <button
                           onClick={() => openEditModal(course)}

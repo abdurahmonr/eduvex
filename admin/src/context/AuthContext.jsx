@@ -10,7 +10,7 @@ export function AuthProvider({ children }) {
     const savedUser = localStorage.getItem('crm_user');
     if (!savedUser) return null;
 
-    // 20 daqiqalik tekshiruv: agar sahifa yopilib 20 daqiqadan oshgan bo'lsa
+    // 2 kunlik tekshiruv: agar sahifa yopilib 2 kundan oshgan bo'lsa
     if (isSessionExpired(STORAGE_KEY)) {
       localStorage.removeItem('crm_user');
       localStorage.removeItem('crm_token');
@@ -28,18 +28,13 @@ export function AuthProvider({ children }) {
 
   const [loading, setLoading] = useState(false);
 
-  // Faollikni kuzatish va 20 daqiqalik avtomatik logout
-  useEffect(() => {
-    if (!user) return;
-
-    const cleanupHeartbeat = setupSessionHeartbeat(STORAGE_KEY, () => {
-      logout();
-    });
-
-    return () => {
-      cleanupHeartbeat();
-    };
-  }, [user]);
+  const logout = () => {
+    api.logout().catch(() => {});
+    localStorage.removeItem('crm_token');
+    localStorage.removeItem('crm_user');
+    clearSession(STORAGE_KEY);
+    setUser(null);
+  };
 
   const login = async (username, password) => {
     const res = await api.login(username, password);
@@ -51,13 +46,18 @@ export function AuthProvider({ children }) {
     return res;
   };
 
-  const logout = () => {
-    api.logout().catch(() => {});
-    localStorage.removeItem('crm_token');
-    localStorage.removeItem('crm_user');
-    clearSession(STORAGE_KEY);
-    setUser(null);
-  };
+  // Faollikni kuzatish va 2 kunlik avtomatik logout
+  useEffect(() => {
+    if (!user) return;
+
+    const cleanupHeartbeat = setupSessionHeartbeat(STORAGE_KEY, () => {
+      logout();
+    });
+
+    return () => {
+      cleanupHeartbeat();
+    };
+  }, [user]);
 
   return (
     <AuthContext.Provider value={{ user, login, logout, loading }}>

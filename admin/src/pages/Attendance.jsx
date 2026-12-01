@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { api } from '../api/client';
+import { api, getLocalDateString } from '../api/client';
 import { 
   CheckCircle2, 
   XCircle, 
@@ -12,7 +12,7 @@ import {
 export default function Attendance() {
   const [groups, setGroups] = useState([]);
   const [selectedGroupId, setSelectedGroupId] = useState('');
-  const [selectedDate, setSelectedDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [selectedDate, setSelectedDate] = useState(() => getLocalDateString());
   
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -82,7 +82,11 @@ export default function Attendance() {
       await api.saveAttendance(selectedGroupId, selectedDate, students);
       showAlert('Davomat muvaffaqiyatli saqlandi!');
     } catch (err) {
-      showAlert(err.message || 'Davomatni saqlashda xatolik', 'error');
+      if (err.message && err.message.includes('attendance_status_check')) {
+        showAlert("Supabase bazasida 'sababli' statusi cheklangan. SQL Editorda attendance_status_check ni yangilang.", 'error');
+      } else {
+        showAlert(err.message || 'Davomatni saqlashda xatolik', 'error');
+      }
     } finally {
       setSaving(false);
     }
@@ -185,8 +189,8 @@ export default function Attendance() {
         ) : (
           <div>
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-stone-50 text-stone-500 font-medium uppercase tracking-wider text-[11px] border-b border-stone-200/80">
+              <table className="w-full text-left text-xs min-w-[650px]">
+                <thead className="bg-stone-50 text-stone-500 font-medium uppercase tracking-wider text-[11px] border-b border-stone-200/80 whitespace-nowrap">
                   <tr>
                     <th className="px-4 py-3">№</th>
                     <th className="px-4 py-3">O'quvchi Ismi</th>
@@ -202,17 +206,17 @@ export default function Attendance() {
 
                     return (
                       <tr key={st.student_id} className="hover:bg-stone-50/70 transition-colors">
-                        <td className="px-4 py-3.5 text-stone-400 tabular-nums">{index + 1}</td>
-                        <td className="px-4 py-3.5 font-medium text-stone-900 flex items-center gap-2.5">
+                        <td className="px-4 py-3.5 text-stone-400 tabular-nums whitespace-nowrap">{index + 1}</td>
+                        <td className="px-4 py-3.5 font-medium text-stone-900 flex items-center gap-2.5 whitespace-nowrap">
                           <div className="w-8 h-8 rounded-full bg-stone-100 text-stone-600 font-medium text-xs flex items-center justify-center shrink-0 border border-stone-200/60">
                             {st.student_name?.charAt(0).toUpperCase() || 'O'}
                           </div>
                           <span>{st.student_name}</span>
                         </td>
-                        <td className="px-4 py-3.5 text-stone-600 tabular-nums">
+                        <td className="px-4 py-3.5 text-stone-600 tabular-nums whitespace-nowrap">
                           {st.student_phone || '—'}
                         </td>
-                        <td className="px-4 py-3.5 text-center">
+                        <td className="px-4 py-3.5 text-center whitespace-nowrap">
                           <div className="inline-flex items-center gap-1.5 p-1 bg-stone-100/70 border border-stone-200/60 rounded-md">
                             <button
                               type="button"

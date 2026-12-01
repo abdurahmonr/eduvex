@@ -11,11 +11,18 @@ import {
   CreditCard, 
   School,
   ExternalLink,
-  Globe
+  Globe,
+  TrendingDown,
+  X
 } from 'lucide-react';
 
-export default function Sidebar({ currentTab, setCurrentTab }) {
+export default function Sidebar({ currentTab, setCurrentTab, mobileOpen = false, setMobileOpen }) {
   const location = useLocation();
+
+  const handleItemClick = (itemId) => {
+    if (setCurrentTab) setCurrentTab(itemId);
+    if (setMobileOpen) setMobileOpen(false);
+  };
 
   // Asosiy boshqaruv menyusi
   const coreMenuItems = [
@@ -31,6 +38,7 @@ export default function Sidebar({ currentTab, setCurrentTab }) {
   const advancedMenuItems = [
     { id: 'attendance', path: '/attendance', label: 'Davomat', icon: CalendarCheck },
     { id: 'payments', path: '/payments', label: 'To\'lovlar & Qarz', icon: CreditCard },
+    { id: 'expenses', path: '/expenses', label: 'Xarajatlar', icon: TrendingDown },
   ];
 
   const isItemActive = (item) => {
@@ -42,20 +50,42 @@ export default function Sidebar({ currentTab, setCurrentTab }) {
   };
 
   return (
-    <aside className="w-60 bg-white border-r border-stone-200/90 flex flex-col shrink-0 select-none">
-      {/* Brand Logo */}
-      <NavLink 
-        to="/dashboard"
-        className="h-14 flex items-center gap-2.5 px-4 border-b border-stone-200/90 hover:bg-stone-50/70 transition-colors"
-      >
-        <div className="w-7 h-7 rounded-md bg-[#1B4332] text-white flex items-center justify-center shadow-xs">
-          <School className="w-4 h-4" strokeWidth={1.5} />
+    <>
+      {/* Mobile backdrop */}
+      {mobileOpen && (
+        <div 
+          className="fixed inset-0 bg-stone-900/40 z-40 md:hidden backdrop-blur-sm transition-opacity"
+          onClick={() => setMobileOpen && setMobileOpen(false)}
+        />
+      )}
+
+      <aside className={`
+        fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-stone-200/90 flex flex-col shrink-0 select-none transition-transform duration-200 ease-in-out md:static md:w-60 md:translate-x-0 h-full
+        ${mobileOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full md:translate-x-0'}
+      `}>
+        {/* Brand Logo & Mobile Close */}
+        <div className="h-14 flex items-center justify-between px-4 border-b border-stone-200/90 shrink-0">
+          <NavLink 
+            to="/dashboard"
+            onClick={() => setMobileOpen && setMobileOpen(false)}
+            className="flex items-center gap-2.5 hover:bg-stone-50/70 transition-colors"
+          >
+            <div className="w-7 h-7 rounded-md bg-[#1B4332] text-white flex items-center justify-center shadow-xs">
+              <School className="w-4 h-4" strokeWidth={1.5} />
+            </div>
+            <div className="flex items-center gap-1.5">
+              <h1 className="font-semibold text-stone-900 text-xs tracking-tight">admin</h1>
+            </div>
+          </NavLink>
+
+          <button
+            onClick={() => setMobileOpen && setMobileOpen(false)}
+            className="md:hidden p-1.5 text-stone-400 hover:text-stone-700 hover:bg-stone-100 rounded-md transition-colors cursor-pointer"
+            aria-label="Menyuni yopish"
+          >
+            <X className="w-4 h-4" strokeWidth={1.5} />
+          </button>
         </div>
-        <div className="flex items-center gap-1.5">
-          <h1 className="font-semibold text-stone-900 text-xs tracking-tight">EduCRM</h1>
-          <span className="text-[10px] font-medium text-stone-500 bg-stone-100 border border-stone-200/60 px-1.5 py-0.5 rounded">v2.0</span>
-        </div>
-      </NavLink>
 
       {/* Navigation */}
       <div className="flex-1 py-3 px-2 space-y-4 overflow-y-auto">
@@ -72,7 +102,7 @@ export default function Sidebar({ currentTab, setCurrentTab }) {
                 <NavLink
                   key={item.id}
                   to={item.path}
-                  onClick={() => setCurrentTab && setCurrentTab(item.id)}
+                  onClick={() => handleItemClick(item.id)}
                   className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs transition-colors cursor-pointer group ${
                     active
                       ? 'bg-stone-100 text-stone-900 font-medium border-l-2 border-[#1B4332]'
@@ -83,11 +113,6 @@ export default function Sidebar({ currentTab, setCurrentTab }) {
                     <Icon className={`w-4 h-4 ${active ? 'text-stone-900' : 'text-stone-400 group-hover:text-stone-600'}`} strokeWidth={1.5} />
                     <span>{item.label}</span>
                   </div>
-                  {item.badge && (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-stone-200/70 text-stone-600 font-medium">
-                      {item.badge}
-                    </span>
-                  )}
                 </NavLink>
               );
             })}
@@ -107,7 +132,7 @@ export default function Sidebar({ currentTab, setCurrentTab }) {
                 <NavLink
                   key={item.id}
                   to={item.path}
-                  onClick={() => setCurrentTab && setCurrentTab(item.id)}
+                  onClick={() => handleItemClick(item.id)}
                   className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs transition-colors cursor-pointer group ${
                     active
                       ? 'bg-stone-100 text-stone-900 font-medium border-l-2 border-[#1B4332]'
@@ -118,11 +143,6 @@ export default function Sidebar({ currentTab, setCurrentTab }) {
                     <Icon className={`w-4 h-4 ${active ? 'text-stone-900' : 'text-stone-400 group-hover:text-stone-600'}`} strokeWidth={1.5} />
                     <span>{item.label}</span>
                   </div>
-                  {item.badge && (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-stone-200/70 text-stone-600 font-medium">
-                      {item.badge}
-                    </span>
-                  )}
                 </NavLink>
               );
             })}
@@ -152,9 +172,10 @@ export default function Sidebar({ currentTab, setCurrentTab }) {
       </div>
 
       {/* Footer Info */}
-      <div className="p-3 border-t border-stone-200/90 text-center">
-        <p className="text-[11px] text-stone-400 font-mono">© 2026 EduCRM</p>
+      <div className="p-3 border-t border-stone-200/90 text-center shrink-0">
+        <p className="text-[11px] text-stone-400 font-mono">© 2026 admin</p>
       </div>
     </aside>
-  );
+  </>
+);
 }

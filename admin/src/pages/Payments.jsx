@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { api } from '../api/client';
+import { api, getLocalDateString, getLocalMonthString } from '../api/client';
 import Modal from '../components/Modal';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { 
@@ -15,7 +15,7 @@ import {
 export default function Payments() {
   const [activeTab, setActiveTab] = useState('history');
   
-  const currentMonthStr = new Date().toISOString().substring(0, 7);
+  const currentMonthStr = getLocalMonthString();
   const [selectedMonth, setSelectedMonth] = useState(currentMonthStr);
 
   const [payments, setPayments] = useState([]);
@@ -28,8 +28,9 @@ export default function Payments() {
   const [formData, setFormData] = useState({
     student_id: '',
     amount: '',
-    date: new Date().toISOString().split('T')[0],
+    date: getLocalDateString(),
     month: currentMonthStr,
+    payment_method: 'naqd',
     notes: ''
   });
   const [submitting, setSubmitting] = useState(false);
@@ -69,12 +70,13 @@ export default function Payments() {
     loadData();
   }, [selectedMonth]);
 
-  const openPaymentModal = (defaultStudentId = '') => {
+  const openPaymentModal = (defaultStudentId = '', defaultAmount = '') => {
     setFormData({
       student_id: defaultStudentId || (students[0]?.id ? String(students[0].id) : ''),
-      amount: '',
-      date: new Date().toISOString().split('T')[0],
+      amount: defaultAmount ? String(defaultAmount) : '',
+      date: getLocalDateString(),
       month: selectedMonth,
+      payment_method: 'naqd',
       notes: ''
     });
     setFormError('');
@@ -83,7 +85,8 @@ export default function Payments() {
 
   const handleSavePayment = async (e) => {
     e.preventDefault();
-    if (!formData.student_id || !formData.amount || Number(formData.amount) <= 0) {
+    const cleanAmount = Number(String(formData.amount).replace(/\s+/g, '').replace(/,/g, '.'));
+    if (!formData.student_id || !cleanAmount || cleanAmount <= 0 || isNaN(cleanAmount)) {
       setFormError('O\'quvchini tanlang va to\'g\'ri to\'lov summasini kiriting');
       return;
     }
@@ -91,7 +94,7 @@ export default function Payments() {
     setSubmitting(true);
     setFormError('');
     try {
-      await api.createPayment(formData);
+      await api.createPayment({ ...formData, amount: cleanAmount });
       showAlert('To\'lov muvaffaqiyatli qabul qilindi!');
       setIsModalOpen(false);
       loadData();
@@ -225,8 +228,8 @@ export default function Payments() {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-stone-50 text-stone-500 font-medium uppercase tracking-wider text-[11px] border-b border-stone-200/80">
+              <table className="w-full text-left text-xs min-w-[850px]">
+                <thead className="bg-stone-50 text-stone-500 font-medium uppercase tracking-wider text-[11px] border-b border-stone-200/80 whitespace-nowrap">
                   <tr>
                     <th className="px-4 py-3">№</th>
                     <th className="px-4 py-3">O'quvchi Ismi</th>
@@ -241,21 +244,30 @@ export default function Payments() {
                 <tbody className="divide-y divide-stone-100 text-stone-700">
                   {payments.map((pay, index) => (
                     <tr key={pay.id} className="hover:bg-stone-50/70 transition-colors">
-                      <td className="px-4 py-3.5 text-stone-400 tabular-nums">{index + 1}</td>
-                      <td className="px-4 py-3.5 font-medium text-stone-900 flex items-center gap-2.5">
+                      <td className="px-4 py-3.5 text-stone-400 tabular-nums whitespace-nowrap">{index + 1}</td>
+                      <td className="px-4 py-3.5 font-medium text-stone-900 flex items-center gap-2.5 whitespace-nowrap">
                         <div className="w-8 h-8 rounded-full bg-stone-100 text-stone-600 font-medium text-xs flex items-center justify-center shrink-0 border border-stone-200/60">
                           {pay.student_name?.charAt(0).toUpperCase() || 'O'}
                         </div>
                         <span>{pay.student_name}</span>
                       </td>
-                      <td className="px-4 py-3.5 text-stone-500 tabular-nums">{pay.student_phone || '—'}</td>
-                      <td className="px-4 py-3.5 font-medium text-stone-900 tabular-nums">
-                        {formatSum(pay.amount)}
+                      <td className="px-4 py-3.5 text-stone-500 tabular-nums whitespace-nowrap">{pay.student_phone || '—'}</td>
+                      <td className="px-4 py-3.5 whitespace-nowrap">
+                        <div className="font-semibold text-stone-900 tabular-nums">
+                          {formatSum(pay.amount)}
+                        </div>
+                        <span className={`inline-block px-1.5 py-0.2 rounded text-[10px] font-medium border ${
+                          pay.payment_method === 'karta' 
+                            ? 'bg-sky-50 text-sky-700 border-sky-200/60' 
+                            : 'bg-emerald-50 text-emerald-700 border-emerald-200/60'
+                        }`}>
+                          {pay.payment_method === 'karta' ? 'Plastik karta' : 'Naqd pul'}
+                        </span>
                       </td>
-                      <td className="px-4 py-3.5 font-medium text-stone-600 tabular-nums">{pay.month}</td>
-                      <td className="px-4 py-3.5 text-stone-500 tabular-nums">{pay.date}</td>
-                      <td className="px-4 py-3.5 text-stone-500">{pay.notes || '—'}</td>
-                      <td className="px-4 py-3.5 text-right">
+                      <td className="px-4 py-3.5 font-medium text-stone-600 tabular-nums whitespace-nowrap">{pay.month}</td>
+                      <td className="px-4 py-3.5 text-stone-500 tabular-nums whitespace-nowrap">{pay.date}</td>
+                      <td className="px-4 py-3.5 text-stone-500 whitespace-nowrap">{pay.notes || '—'}</td>
+                      <td className="px-4 py-3.5 text-right whitespace-nowrap">
                         <button
                           onClick={() => setDeleteTarget(pay)}
                           title="To'lovni o'chirish"
@@ -285,8 +297,8 @@ export default function Payments() {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-stone-50 text-stone-500 font-medium uppercase tracking-wider text-[11px] border-b border-stone-200/80">
+              <table className="w-full text-left text-xs min-w-[900px]">
+                <thead className="bg-stone-50 text-stone-500 font-medium uppercase tracking-wider text-[11px] border-b border-stone-200/80 whitespace-nowrap">
                   <tr>
                     <th className="px-4 py-3">№</th>
                     <th className="px-4 py-3">O'quvchi Ismi</th>
@@ -301,36 +313,36 @@ export default function Payments() {
                 <tbody className="divide-y divide-stone-100 text-stone-700">
                   {debtors.map((d, index) => (
                     <tr key={d.student_id} className="hover:bg-stone-50/70 transition-colors">
-                      <td className="px-4 py-3.5 text-stone-400 tabular-nums">{index + 1}</td>
-                      <td className="px-4 py-3.5 font-medium text-stone-900 flex items-center gap-2.5">
+                      <td className="px-4 py-3.5 text-stone-400 tabular-nums whitespace-nowrap">{index + 1}</td>
+                      <td className="px-4 py-3.5 font-medium text-stone-900 flex items-center gap-2.5 whitespace-nowrap">
                         <div className="w-8 h-8 rounded-full bg-stone-100 text-stone-600 font-medium text-xs flex items-center justify-center shrink-0 border border-stone-200/60">
                           {d.name?.charAt(0).toUpperCase() || 'O'}
                         </div>
                         <span>{d.name}</span>
                       </td>
-                      <td className="px-4 py-3.5">
+                      <td className="px-4 py-3.5 whitespace-nowrap">
                         <div className="text-stone-700 tabular-nums">{d.phone}</div>
                         {d.parent_phone && (
                           <div className="text-[10px] text-stone-400 tabular-nums">Ota-ona: {d.parent_phone}</div>
                         )}
                       </td>
-                      <td className="px-4 py-3.5 text-stone-600">{d.groups || '—'}</td>
-                      <td className="px-4 py-3.5 font-medium text-stone-700 tabular-nums">
+                      <td className="px-4 py-3.5 text-stone-600 whitespace-nowrap">{d.groups || '—'}</td>
+                      <td className="px-4 py-3.5 font-medium text-stone-700 tabular-nums whitespace-nowrap">
                         {formatSum(d.expected_amount)}
                       </td>
-                      <td className="px-4 py-3.5 text-stone-700 font-medium tabular-nums">
+                      <td className="px-4 py-3.5 text-stone-700 font-medium tabular-nums whitespace-nowrap">
                         {formatSum(d.paid_amount)}
                       </td>
-                      <td className="px-4 py-3.5">
+                      <td className="px-4 py-3.5 whitespace-nowrap">
                         <span className="inline-flex items-center gap-1.5 font-semibold text-rose-700 tabular-nums text-xs">
                           <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
                           -{formatSum(d.debt_amount)}
                         </span>
                       </td>
-                      <td className="px-4 py-3.5 text-right">
+                      <td className="px-4 py-3.5 text-right whitespace-nowrap">
                         {/* Sokin ikkilamchi tugma */}
                         <button
-                          onClick={() => openPaymentModal(String(d.student_id))}
+                          onClick={() => openPaymentModal(String(d.student_id), d.debt_amount)}
                           className="inline-flex items-center gap-1 px-2.5 py-1 bg-white hover:bg-stone-50 border border-stone-200 text-stone-700 font-medium rounded text-xs transition-colors cursor-pointer"
                         >
                           <Plus className="w-3 h-3 text-stone-400" strokeWidth={1.5} />
@@ -422,6 +434,36 @@ export default function Payments() {
               onChange={(e) => setFormData({ ...formData, date: e.target.value })}
               className="w-full px-3 py-2 bg-white border border-stone-200 rounded-md text-xs tabular-nums focus:outline-none focus:border-[#1B4332] focus:ring-1 focus:ring-[#1B4332]/20 text-stone-900"
             />
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-stone-700 mb-1">
+              To'lov turi *
+            </label>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setFormData({ ...formData, payment_method: 'naqd' })}
+                className={`py-2 px-3 rounded-md text-xs font-medium border cursor-pointer transition-colors ${
+                  formData.payment_method === 'naqd'
+                    ? 'bg-emerald-50 border-emerald-600 text-emerald-800 font-semibold'
+                    : 'bg-white border-stone-200 text-stone-600 hover:bg-stone-50'
+                }`}
+              >
+                Naqd pul
+              </button>
+              <button
+                type="button"
+                onClick={() => setFormData({ ...formData, payment_method: 'karta' })}
+                className={`py-2 px-3 rounded-md text-xs font-medium border cursor-pointer transition-colors ${
+                  formData.payment_method === 'karta'
+                    ? 'bg-sky-50 border-sky-600 text-sky-800 font-semibold'
+                    : 'bg-white border-stone-200 text-stone-600 hover:bg-stone-50'
+                }`}
+              >
+                Plastik karta
+              </button>
+            </div>
           </div>
 
           <div>

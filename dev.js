@@ -6,6 +6,7 @@ const services = [
   { name: 'admin', port: 3001, dir: 'admin' },
   { name: 'director', port: 3002, dir: 'director' },
   { name: 'teacher', port: 3003, dir: 'teacher' },
+  { name: 'student', port: 3004, dir: 'student' },
 ];
 
 const colors = {
@@ -13,6 +14,7 @@ const colors = {
   admin: '\x1b[32m',    // green
   director: '\x1b[35m', // magenta
   teacher: '\x1b[33m',  // yellow
+  student: '\x1b[34m',  // blue
   reset: '\x1b[0m',
 };
 

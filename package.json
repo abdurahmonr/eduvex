@@ -1,7 +1,7 @@
 {
   "name": "edcrm-ecosystem",
-  "version": "1.0.0",
-  "description": "O'quv markazi ekotizimi: sayt.uz (landing), admin.sayt.uz (ERP/CRM), direktor.sayt.uz (direktor), ustoz.sayt.uz (o'qituvchi)",
+  "version": "1.1.0",
+  "description": "O'quv markazi ekotizimi: sayt.uz (landing), admin.sayt.uz (ERP/CRM), direktor.sayt.uz (direktor), ustoz.sayt.uz (o'qituvchi), student.sayt.uz (o'quvchi)",
   "scripts": {
     "dev": "node dev.js",
     "start": "node dev.js",
@@ -9,9 +9,10 @@
     "admin": "cd admin && npm run dev",
     "director": "cd director && npm run dev",
     "teacher": "cd teacher && npm run dev",
-    "build:all": "cd landing && npm run build && cd ../admin && npm run build && cd ../director && npm run build && cd ../teacher && npm run build"
+    "student": "cd student && npm run dev",
+    "build:all": "cd landing && npm run build && cd ../admin && npm run build && cd ../director && npm run build && cd ../teacher && npm run build && cd ../student && npm run build"
   },
-  "keywords": ["study-center", "crm", "erp", "supabase", "react", "subdomains", "teachers"],
+  "keywords": ["study-center", "crm", "erp", "supabase", "react", "subdomains", "teachers", "students"],
   "author": "",
   "license": "ISC"
 }

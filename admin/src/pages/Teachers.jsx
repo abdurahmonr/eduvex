@@ -135,7 +135,11 @@ export default function Teachers() {
       showAlert("O'qituvchi tizimdan o'chirildi");
       setDeleteTarget(null);
     } catch (err) {
-      showAlert(err.message, 'error');
+      if (err.message && err.message.includes('foreign key constraint')) {
+        showAlert("Ushbu o'qituvchiga biriktirilgan dars guruhlari mavjud. Avval guruhlarga boshqa o'qituvchini tayinlang yoki guruhni o'chiring.", 'error');
+      } else {
+        showAlert(err.message || "O'qituvchini o'chirishda xatolik yuz berdi", 'error');
+      }
     } finally {
       setDeleting(false);
     }
@@ -193,8 +197,8 @@ export default function Teachers() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-stone-50 text-stone-500 font-medium uppercase tracking-wider text-[11px] border-b border-stone-200/80">
+            <table className="w-full text-left text-xs min-w-[850px]">
+              <thead className="bg-stone-50 text-stone-500 font-medium uppercase tracking-wider text-[11px] border-b border-stone-200/80 whitespace-nowrap">
                 <tr>
                   <th className="px-4 py-3">№</th>
                   <th className="px-4 py-3">O'qituvchi va Fani</th>
@@ -207,8 +211,8 @@ export default function Teachers() {
               <tbody className="divide-y divide-stone-100 text-stone-700">
                 {filteredTeachers.map((teacher, index) => (
                   <tr key={teacher.id} className="hover:bg-stone-50/70 transition-colors">
-                    <td className="px-4 py-3.5 text-stone-400 tabular-nums">{index + 1}</td>
-                    <td className="px-4 py-3.5">
+                    <td className="px-4 py-3.5 text-stone-400 tabular-nums whitespace-nowrap">{index + 1}</td>
+                    <td className="px-4 py-3.5 whitespace-nowrap">
                       <div className="flex items-center gap-2.5">
                         <div className="w-8 h-8 rounded-full bg-stone-100 text-stone-700 font-medium text-xs flex items-center justify-center shrink-0 border border-stone-200/60">
                           {teacher.name?.charAt(0).toUpperCase()}
@@ -222,13 +226,13 @@ export default function Teachers() {
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-3.5">
+                    <td className="px-4 py-3.5 whitespace-nowrap">
                       <div className="flex items-center gap-1.5 text-stone-700 tabular-nums">
                         <Phone className="w-3 h-3 text-stone-400" strokeWidth={1.5} />
                         <span>{teacher.phone}</span>
                       </div>
                     </td>
-                    <td className="px-4 py-3.5">
+                    <td className="px-4 py-3.5 whitespace-nowrap">
                       <div className="space-y-0.5">
                         <div className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-stone-100 text-stone-800 font-mono text-[11px] border border-stone-200/70">
                           <User className="w-3 h-3 text-stone-500" strokeWidth={1.5} />
@@ -241,13 +245,13 @@ export default function Teachers() {
                         )}
                       </div>
                     </td>
-                    <td className="px-4 py-3.5">
+                    <td className="px-4 py-3.5 whitespace-nowrap">
                       <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-stone-100 text-stone-700 font-medium border border-stone-200/60 tabular-nums text-[11px]">
                         <GraduationCap className="w-3 h-3 text-stone-500" strokeWidth={1.5} />
                         {teacher.groups_count || 0} ta guruh
                       </span>
                     </td>
-                    <td className="px-4 py-3.5 text-right">
+                    <td className="px-4 py-3.5 text-right whitespace-nowrap">
                       <div className="inline-flex items-center gap-1">
                         <button
                           onClick={() => openEditModal(teacher)}

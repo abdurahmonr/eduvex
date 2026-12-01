@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { api } from '../api/client';
+import { useNavigate } from 'react-router-dom';
+import { api, getLocalDateString } from '../api/client';
 import Modal from '../components/Modal';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { 
@@ -17,10 +18,13 @@ import {
   CheckCircle,
   Eye,
   UserPlus,
-  UserMinus
+  UserMinus,
+  Star,
+  ArrowRight
 } from 'lucide-react';
 
 export default function Groups() {
+  const navigate = useNavigate();
   const [groups, setGroups] = useState([]);
   const [courses, setCourses] = useState([]);
   const [teachers, setTeachers] = useState([]);
@@ -49,7 +53,7 @@ export default function Groups() {
   // Guruhga o'quvchi biriktirish
   const [isAddStudentOpen, setIsAddStudentOpen] = useState(false);
   const [selectedStudentId, setSelectedStudentId] = useState('');
-  const [enrollStartDate, setEnrollStartDate] = useState(new Date().toISOString().split('T')[0]);
+  const [enrollStartDate, setEnrollStartDate] = useState(getLocalDateString());
   const [enrollError, setEnrollError] = useState('');
   const [enrolling, setEnrolling] = useState(false);
 
@@ -151,7 +155,11 @@ export default function Groups() {
         setViewingGroup(null);
       }
     } catch (err) {
-      showAlert(err.message, 'error');
+      if (err.message && err.message.includes('foreign key constraint')) {
+        showAlert("Ushbu guruhga o'quvchilar yoki davomat/baholar bog'langan. Avval ularni bo'shating.", 'error');
+      } else {
+        showAlert(err.message || "Guruhni o'chirishda xatolik yuz berdi", 'error');
+      }
     } finally {
       setDeleting(false);
     }
@@ -164,7 +172,11 @@ export default function Groups() {
       const data = await api.getGroup(group.id);
       setGroupDetails(data);
     } catch (err) {
-      showAlert(err.message, 'error');
+      if (err.message && err.message.includes('foreign key constraint')) {
+        showAlert("Ushbu guruhga o'quvchilar yoki davomat/baholar bog'langan. Avval ularni bo'shating.", 'error');
+      } else {
+        showAlert(err.message || "Guruhni o'chirishda xatolik yuz berdi", 'error');
+      }
     } finally {
       setDetailsLoading(false);
     }
@@ -175,11 +187,15 @@ export default function Groups() {
       const studs = await api.getStudents();
       setAllStudents(studs);
       setSelectedStudentId(studs[0]?.id || '');
-      setEnrollStartDate(new Date().toISOString().split('T')[0]);
+      setEnrollStartDate(getLocalDateString());
       setEnrollError('');
       setIsAddStudentOpen(true);
     } catch (err) {
-      showAlert(err.message, 'error');
+      if (err.message && err.message.includes('foreign key constraint')) {
+        showAlert("Ushbu guruhga o'quvchilar yoki davomat/baholar bog'langan. Avval ularni bo'shating.", 'error');
+      } else {
+        showAlert(err.message || "Guruhni o'chirishda xatolik yuz berdi", 'error');
+      }
     }
   };
 
@@ -218,7 +234,11 @@ export default function Groups() {
       setGroups(groups.map(g => g.id === viewingGroup.id ? { ...g, student_count: Math.max(0, (g.student_count || 1) - 1) } : g));
       showAlert('O\'quvchi guruhdan chiqarildi');
     } catch (err) {
-      showAlert(err.message, 'error');
+      if (err.message && err.message.includes('foreign key constraint')) {
+        showAlert("Ushbu guruhga o'quvchilar yoki davomat/baholar bog'langan. Avval ularni bo'shating.", 'error');
+      } else {
+        showAlert(err.message || "Guruhni o'chirishda xatolik yuz berdi", 'error');
+      }
     }
   };
 
@@ -284,8 +304,8 @@ export default function Groups() {
           {filteredGroups.map((group) => (
             <div
               key={group.id}
-              onClick={() => handleViewGroup(group)}
-              className="bg-white border border-stone-200/90 hover:border-stone-300 rounded-lg p-4 transition-colors cursor-pointer group flex flex-col justify-between"
+              onClick={() => navigate('/groups/' + group.id)}
+              className="bg-white border border-stone-200/90 hover:border-emerald-600/40 rounded-lg p-4 transition-all hover:shadow-xs cursor-pointer group flex flex-col justify-between"
             >
               <div>
                 {/* Header: Nomi va Action tugmalar */}
@@ -347,21 +367,27 @@ export default function Groups() {
                       <Clock className="w-3.5 h-3.5" strokeWidth={1.5} />
                       Dars vaqti:
                     </span>
-                    <span className="font-medium text-stone-900 bg-stone-100 px-1.5 py-0.5 rounded font-mono tabular-nums text-[11px]">
+                    <span className="font-medium text-stone-900 bg-stone-50 px-1.5 py-0.5 rounded font-mono tabular-nums text-[11px]">
                       {group.time}
                     </span>
                   </div>
                 </div>
               </div>
 
-              {/* Footer: O'quvchilar soni va Ko'rish tugmasi */}
-              <div className="mt-3 pt-2 flex items-center justify-between text-xs">
-                <span className="inline-flex items-center gap-1 font-medium text-stone-700 bg-stone-100 border border-stone-200/60 px-2 py-0.5 rounded text-[11px] tabular-nums">
-                  <Users className="w-3 h-3 text-stone-500" strokeWidth={1.5} />
-                  {group.student_count || 0} o'quvchi
-                </span>
-                <span className="text-stone-600 group-hover:text-stone-900 font-medium inline-flex items-center gap-1 text-xs transition-colors">
-                  O'quvchilar ro'yxati <Eye className="w-3 h-3" strokeWidth={1.5} />
+              {/* Footer: O'quvchilar soni, umumiy ball va Ko'rish tugmasi */}
+              <div className="mt-3 pt-2.5 border-t border-stone-100 flex items-center justify-between text-xs gap-2">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="inline-flex items-center gap-1 font-medium text-stone-700 bg-stone-100 border border-stone-200/60 px-2 py-0.5 rounded text-[11px] tabular-nums">
+                    <Users className="w-3 h-3 text-stone-500" strokeWidth={1.5} />
+                    {group.student_count || 0} o'quvchi
+                  </span>
+                  <span className="inline-flex items-center gap-1 font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded text-[11px] tabular-nums" title="Guruh o'rtacha bali">
+                    <Star className="w-3 h-3 text-emerald-700 fill-emerald-600" />
+                    {group.avg_score !== undefined ? group.avg_score : (group.student_count ? Math.round((group.total_score || 0) / group.student_count) : 0)} ball (o'rtacha)
+                  </span>
+                </div>
+                <span className="text-emerald-800 group-hover:text-emerald-950 font-medium inline-flex items-center gap-0.5 text-xs transition-colors shrink-0">
+                  Reyting &rarr;
                 </span>
               </div>
             </div>
@@ -537,9 +563,9 @@ export default function Groups() {
                   Ushbu guruhda hali birorta ham o'quvchi yo'q. "O'quvchi biriktirish" tugmasi orqali qo'shing.
                 </div>
               ) : (
-                <div className="border border-stone-200/80 rounded-md overflow-hidden">
-                  <table className="w-full text-left text-xs">
-                    <thead className="bg-stone-50/60 text-stone-500 font-medium uppercase tracking-wider border-b border-stone-200/80">
+                <div className="border border-stone-200/80 rounded-md overflow-x-auto">
+                  <table className="w-full text-left text-xs min-w-[550px]">
+                    <thead className="bg-stone-50/60 text-stone-500 font-medium uppercase tracking-wider border-b border-stone-200/80 whitespace-nowrap">
                       <tr>
                         <th className="px-3.5 py-2.5">№</th>
                         <th className="px-3.5 py-2.5">O'quvchi ismi</th>
@@ -551,16 +577,16 @@ export default function Groups() {
                     <tbody className="divide-y divide-stone-100 text-stone-700">
                       {groupDetails.students.map((st, i) => (
                         <tr key={st.enrollment_id} className="hover:bg-stone-50/60 transition-colors">
-                          <td className="px-3.5 py-3 font-mono text-stone-400 tabular-nums">{i + 1}</td>
-                          <td className="px-3.5 py-3 font-medium text-stone-900 flex items-center gap-2">
+                          <td className="px-3.5 py-3 font-mono text-stone-400 tabular-nums whitespace-nowrap">{i + 1}</td>
+                          <td className="px-3.5 py-3 font-medium text-stone-900 flex items-center gap-2 whitespace-nowrap">
                             <div className="w-7 h-7 rounded-full bg-stone-100 text-stone-600 font-medium text-[11px] flex items-center justify-center shrink-0 border border-stone-200/60">
                               {st.name?.charAt(0).toUpperCase()}
                             </div>
                             <span>{st.name}</span>
                           </td>
-                          <td className="px-3.5 py-3 font-mono text-stone-600 tabular-nums">{st.phone}</td>
-                          <td className="px-3.5 py-3 font-mono text-stone-500 tabular-nums">{st.start_date || '—'}</td>
-                          <td className="px-3.5 py-3 text-right">
+                          <td className="px-3.5 py-3 font-mono text-stone-600 tabular-nums whitespace-nowrap">{st.phone}</td>
+                          <td className="px-3.5 py-3 font-mono text-stone-500 tabular-nums whitespace-nowrap">{st.start_date || '—'}</td>
+                          <td className="px-3.5 py-3 text-right whitespace-nowrap">
                             <button
                               onClick={() => handleRemoveStudent(st.enrollment_id)}
                               title="Guruhdan chiqarish"

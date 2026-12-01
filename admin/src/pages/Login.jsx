@@ -135,7 +135,7 @@ export default function Login() {
 
       {/* Supabase Config Modal */}
       {isConfigOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/40 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/40 backdrop-blur-sm">
           <div className="bg-white rounded-lg border border-stone-200 shadow-md w-full max-w-md p-5">
             <h3 className="text-sm font-semibold text-stone-900 mb-1">Supabase API sozlamalari</h3>
             <p className="text-xs text-stone-500 mb-4 leading-relaxed">

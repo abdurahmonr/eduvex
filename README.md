@@ -9,8 +9,10 @@ Loyiha to'liq **Supabase bulutli bazasiga** o'tkazildi, barcha eski backend kodl
 | Ilova | Domen / Subdomen | Vazifasi | Mahalliy Port |
 | :--- | :--- | :--- | :--- |
 | **`landing/`** | `sayt.uz` | **Asosiy portal:** O'quv markaz haqida ma'lumot, kurslar va Supabase `leads` jadvaliga tushadigan online qabul formasi. | 👉 [http://localhost:3000](http://localhost:3000) |
-| **`admin/`** | `admin.sayt.uz` | **Admin ERP/CRM (1 va 2-bosqich):** O'quvchilar, Guruhlar, Kurslar, O'qituvchilar, **Kunlik Davomat**, **To'lovlar & Qarzdorlar ro'yxati** va **Online arizalar (Lidlar)**. | 👉 [http://localhost:3001](http://localhost:3001) |
+| **`admin/`** | `admin.sayt.uz` | **Admin ERP/CRM (1 va 2-bosqich):** O'quvchilar, Guruhlar, Kurslar, O'qituvchilar, **Kunlik Davomat**, **To'lovlar & Qarzdorlar ro'yxati**, **Online arizalar (Lidlar)** va **O'quvchi hisoblarini boshqarish**. | 👉 [http://localhost:3001](http://localhost:3001) |
 | **`director/`** | `direktor.sayt.uz` | **Direktor Kabineti:** Supabase Auth orqali kirish, **Adminlarni boshqarish** (yangi admin qo'shish va o'chirish) hamda umumiy statistika monitoringi. | 👉 [http://localhost:3002](http://localhost:3002) |
+| **`teacher/`** | `ustoz.sayt.uz` | **O'qituvchi Kabineti:** Guruhlar, dars jadvali, kunlik davomat belgilash. | 👉 [http://localhost:3003](http://localhost:3003) |
+| **`student/`** | `student.sayt.uz` | **O'quvchi (Talaba) Shaxsiy Kabineti:** Dars jadvali, kunlik davomat ko'rsatkichi %, to'lovlar tarixi & oylik qarzdorlik balansi, xavfsiz 1-martalik parol o'rnatish tizimi. | 👉 [http://localhost:3004](http://localhost:3004) |
 
 ---
 

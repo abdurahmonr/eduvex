@@ -26,7 +26,8 @@ export async function submitLead({ name, phone, course_name, notes }) {
         phone: phone.trim(),
         course_name: course_name || 'Aniqlanmagan',
         notes: notes ? notes.trim() : null,
-        status: 'yangi'
+        status: 'yangi',
+        branch_id: 1
       }
     ])
     .select();

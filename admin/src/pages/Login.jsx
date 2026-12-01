@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { School, Lock, Mail, AlertCircle, ArrowRight } from 'lucide-react';
-import { getSupabaseConfig } from '../api/supabase';
 import { saveCredentialToBrowser } from '../lib/session';
 
 export default function Login() {
@@ -12,8 +11,6 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-
-  const { isConfigured } = getSupabaseConfig();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -107,13 +104,8 @@ export default function Login() {
             </button>
           </form>
 
-          {/* Pastki holat yozuvi */}
-          <div className="mt-5 pt-4 border-t border-stone-100 flex items-center justify-between text-[11px] text-stone-500">
-            <span className="inline-flex items-center gap-1.5 text-stone-500">
-              <span className={`w-1.5 h-1.5 rounded-full ${isConfigured ? 'bg-emerald-600' : 'bg-amber-500'}`} />
-              <span>{isConfigured ? 'Supabase: Ulangan' : 'Supabase: Ulanmagan'}</span>
-            </span>
-            <span className="text-stone-400">v2.0 Minimalist</span>
+          <div className="mt-5 pt-4 border-t border-stone-100 text-center text-[11px] text-stone-400">
+            <span>Kelajak Ta'lim &bull; Admin Paneli</span>
           </div>
         </div>
       </div>

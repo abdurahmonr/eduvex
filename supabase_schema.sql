@@ -166,10 +166,12 @@ CREATE TABLE IF NOT EXISTS public.payments (
     date TEXT NOT NULL,
     month TEXT NOT NULL,
     payment_method TEXT DEFAULT 'naqd',
+    receipt_image TEXT,
     notes TEXT,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 ALTER TABLE public.payments ADD COLUMN IF NOT EXISTS payment_method TEXT DEFAULT 'naqd';
+ALTER TABLE public.payments ADD COLUMN IF NOT EXISTS receipt_image TEXT;
 ALTER TABLE public.payments ADD COLUMN IF NOT EXISTS notes TEXT;
 
 -- 2.11 Lidlar (leads) - Landing arizalari

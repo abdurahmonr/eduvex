@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { api, getLocalDateString, getLocalMonthString } from '../api/client';
+import { compressReceiptImage } from '../lib/image';
 import Modal from '../components/Modal';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { 
@@ -9,7 +10,12 @@ import {
   CheckCircle2, 
   Calendar, 
   DollarSign, 
-  UserX
+  UserX,
+  CreditCard,
+  Wallet,
+  Image as ImageIcon,
+  UploadCloud,
+  Eye
 } from 'lucide-react';
 
 export default function Payments() {
@@ -31,10 +37,14 @@ export default function Payments() {
     date: getLocalDateString(),
     month: currentMonthStr,
     payment_method: 'naqd',
+    receipt_image: '',
     notes: ''
   });
   const [submitting, setSubmitting] = useState(false);
+  const [imageCompressing, setImageCompressing] = useState(false);
   const [formError, setFormError] = useState('');
+  const [viewingReceipt, setViewingReceipt] = useState(null);
+  const fileInputRef = useRef(null);
 
   // O'chirish
   const [deleteTarget, setDeleteTarget] = useState(null);
@@ -70,6 +80,23 @@ export default function Payments() {
     loadData();
   }, [selectedMonth]);
 
+  const handleImageUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setImageCompressing(true);
+    setFormError('');
+    try {
+      const compressedDataUrl = await compressReceiptImage(file);
+      setFormData(prev => ({ ...prev, receipt_image: compressedDataUrl }));
+    } catch (err) {
+      setFormError(err.message || 'Rasmni qayta ishlashda xatolik yuz berdi');
+    } finally {
+      setImageCompressing(false);
+      e.target.value = '';
+    }
+  };
+
   const openPaymentModal = (defaultStudentId = '', defaultAmount = '') => {
     setFormData({
       student_id: defaultStudentId || (students[0]?.id ? String(students[0].id) : ''),
@@ -77,6 +104,7 @@ export default function Payments() {
       date: getLocalDateString(),
       month: selectedMonth,
       payment_method: 'naqd',
+      receipt_image: '',
       notes: ''
     });
     setFormError('');
@@ -94,7 +122,11 @@ export default function Payments() {
     setSubmitting(true);
     setFormError('');
     try {
-      await api.createPayment({ ...formData, amount: cleanAmount });
+      await api.createPayment({
+        ...formData,
+        amount: cleanAmount,
+        receipt_image: formData.payment_method === 'karta' ? (formData.receipt_image || '') : ''
+      });
       showAlert('To\'lov muvaffaqiyatli qabul qilindi!');
       setIsModalOpen(false);
       loadData();
@@ -237,6 +269,7 @@ export default function Payments() {
                     <th className="px-4 py-3">Summa</th>
                     <th className="px-4 py-3">Qaysi oy uchun</th>
                     <th className="px-4 py-3">To'lov sanasi</th>
+                    <th className="px-4 py-3">Chek (Rasm)</th>
                     <th className="px-4 py-3">Izoh</th>
                     <th className="px-4 py-3 text-right">Amal</th>
                   </tr>
@@ -266,6 +299,27 @@ export default function Payments() {
                       </td>
                       <td className="px-4 py-3.5 font-medium text-stone-600 tabular-nums whitespace-nowrap">{pay.month}</td>
                       <td className="px-4 py-3.5 text-stone-500 tabular-nums whitespace-nowrap">{pay.date}</td>
+                      <td className="px-4 py-3.5 whitespace-nowrap">
+                        {pay.payment_method === 'karta' ? (
+                          pay.receipt_image ? (
+                            <button
+                              type="button"
+                              onClick={() => setViewingReceipt(pay)}
+                              className="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-purple-50 text-purple-700 hover:bg-purple-100 border border-purple-200 text-[11px] font-medium transition-colors cursor-pointer"
+                              title="Chek rasmini to'liq ko'rish"
+                            >
+                              <ImageIcon className="w-3.5 h-3.5 text-purple-600" />
+                              <span>Chekni ko'rish</span>
+                            </button>
+                          ) : (
+                            <span className="text-[11px] text-amber-600 bg-amber-50 px-2 py-0.5 rounded border border-amber-200/80">
+                              Chek yo'q
+                            </span>
+                          )
+                        ) : (
+                          <span className="text-[11px] text-stone-400 italic">Naqd kassa</span>
+                        )}
+                      </td>
                       <td className="px-4 py-3.5 text-stone-500 whitespace-nowrap">{pay.notes || '—'}</td>
                       <td className="px-4 py-3.5 text-right whitespace-nowrap">
                         <button
@@ -443,28 +497,96 @@ export default function Payments() {
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
-                onClick={() => setFormData({ ...formData, payment_method: 'naqd' })}
-                className={`py-2 px-3 rounded-md text-xs font-medium border cursor-pointer transition-colors ${
+                onClick={() => setFormData({ ...formData, payment_method: 'naqd', receipt_image: '' })}
+                className={`py-2 px-3 rounded-md text-xs font-medium border flex items-center justify-center gap-2 cursor-pointer transition-colors ${
                   formData.payment_method === 'naqd'
                     ? 'bg-emerald-50 border-emerald-600 text-emerald-800 font-semibold'
                     : 'bg-white border-stone-200 text-stone-600 hover:bg-stone-50'
                 }`}
               >
-                Naqd pul
+                <Wallet className="w-3.5 h-3.5" />
+                <span>Naqd pul</span>
               </button>
               <button
                 type="button"
                 onClick={() => setFormData({ ...formData, payment_method: 'karta' })}
-                className={`py-2 px-3 rounded-md text-xs font-medium border cursor-pointer transition-colors ${
+                className={`py-2 px-3 rounded-md text-xs font-medium border flex items-center justify-center gap-2 cursor-pointer transition-colors ${
                   formData.payment_method === 'karta'
                     ? 'bg-sky-50 border-sky-600 text-sky-800 font-semibold'
                     : 'bg-white border-stone-200 text-stone-600 hover:bg-stone-50'
                 }`}
               >
-                Plastik karta
+                <CreditCard className="w-3.5 h-3.5" />
+                <span>Plastik karta</span>
               </button>
             </div>
           </div>
+
+          {/* Karta to'lovi uchun chek rasmini yuklash bo'limi */}
+          {formData.payment_method === 'karta' && (
+            <div className="p-3 bg-stone-50/90 rounded-md border border-stone-200 space-y-2">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-medium text-stone-800 flex items-center gap-1.5">
+                  <ImageIcon className="w-3.5 h-3.5 text-purple-600" />
+                  To'lov cheki rasmi (Kvitansiya)
+                </label>
+                {formData.receipt_image && (
+                  <button
+                    type="button"
+                    onClick={() => setFormData({ ...formData, receipt_image: '' })}
+                    className="text-[11px] text-rose-600 hover:text-rose-700 font-medium cursor-pointer"
+                  >
+                    Rasmni o'chirish
+                  </button>
+                )}
+              </div>
+
+              {formData.receipt_image ? (
+                <div className="relative group rounded-md overflow-hidden border border-stone-200 bg-stone-100 max-h-44 flex items-center justify-center">
+                  <img
+                    src={formData.receipt_image}
+                    alt="To'lov cheki"
+                    className="object-contain max-h-44 w-full"
+                  />
+                  <div className="absolute inset-0 bg-stone-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setViewingReceipt({ student_name: 'Yangi to\'lov cheki', receipt_image: formData.receipt_image, amount: Number(formData.amount) || 0, date: formData.date })}
+                      className="px-2.5 py-1 bg-white text-stone-900 text-xs rounded shadow-xs cursor-pointer flex items-center gap-1"
+                    >
+                      <Eye className="w-3.5 h-3.5" /> Ko'rish
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="px-2.5 py-1 bg-stone-900 text-white text-xs rounded shadow-xs cursor-pointer flex items-center gap-1"
+                    >
+                      O'zgartirish
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div
+                  onClick={() => fileInputRef.current?.click()}
+                  className="border-2 border-dashed border-stone-300 hover:border-[#1B4332] rounded-md p-4 text-center cursor-pointer transition-colors bg-white group"
+                >
+                  <UploadCloud className="w-6 h-6 text-stone-400 group-hover:text-[#1B4332] mx-auto mb-1 transition-colors" />
+                  <p className="text-xs font-medium text-stone-700 group-hover:text-[#1B4332]">
+                    {imageCompressing ? 'Rasm qayta ishlanmoqda...' : 'Chek rasmini yuklash uchun bosing'}
+                  </p>
+                  <p className="text-[10px] text-stone-400 mt-0.5">JPG, PNG yoki WebP formatida</p>
+                </div>
+              )}
+
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleImageUpload}
+                className="hidden"
+              />
+            </div>
+          )}
 
           <div>
             <label className="block text-xs font-medium text-stone-700 mb-1">
@@ -489,13 +611,50 @@ export default function Payments() {
             </button>
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || imageCompressing}
               className="px-3.5 py-1.5 text-xs font-medium text-white bg-[#1B4332] hover:bg-[#143326] rounded-md shadow-xs transition-colors cursor-pointer disabled:opacity-50"
             >
               {submitting ? 'Saqlanmoqda...' : 'To\'lovni qabul qilish'}
             </button>
           </div>
         </form>
+      </Modal>
+
+      {/* Chek Rasmini To'liq Ko'rish Modali */}
+      <Modal
+        isOpen={Boolean(viewingReceipt)}
+        onClose={() => setViewingReceipt(null)}
+        title={viewingReceipt?.student_name ? `To'lov cheki: ${viewingReceipt.student_name}` : "To'lov cheki rasmi"}
+        maxWidth="max-w-2xl"
+      >
+        {viewingReceipt?.receipt_image ? (
+          <div className="space-y-3">
+            <div className="max-h-[75vh] overflow-auto rounded-md bg-stone-900 flex items-center justify-center p-2">
+              <img
+                src={viewingReceipt.receipt_image}
+                alt="To'lov cheki rasmi"
+                className="max-h-[70vh] max-w-full object-contain rounded"
+              />
+            </div>
+            <div className="flex items-center justify-between text-xs text-stone-500 pt-2 border-t border-stone-100">
+              <span>
+                {viewingReceipt.amount ? <strong>{formatSum(viewingReceipt.amount)}</strong> : null}
+                {viewingReceipt.date ? ` • ${viewingReceipt.date}` : ''}
+              </span>
+              <a
+                href={viewingReceipt.receipt_image}
+                download={`tolov-chek-${viewingReceipt.id || 'rasm'}.jpg`}
+                className="text-xs text-[#1B4332] font-semibold hover:underline cursor-pointer"
+              >
+                Rasmni yuklab olish
+              </a>
+            </div>
+          </div>
+        ) : (
+          <div className="py-8 text-center text-xs text-stone-500">
+            Chek rasmi topilmadi.
+          </div>
+        )}
       </Modal>
 
       {/* O'chirish Dialogi */}

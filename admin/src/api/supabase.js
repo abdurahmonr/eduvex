@@ -1026,45 +1026,52 @@ export const api = {
   getPayments: async (selectedMonth = '') => {
     checkSupabase();
     const branchId = getCurrentAdminBranchId();
-    let query = supabase
-      .from('payments')
-      .select(`
-        id, amount, date, month, payment_method, notes, created_at,
-        students (id, name, phone)
-      `)
-      .order('date', { ascending: false });
 
-    if (branchId) {
-      query = query.or(`branch_id.eq.${branchId},branch_id.is.null`);
-    }
-
-    if (selectedMonth && selectedMonth.trim() !== '') {
-      query = query.eq('month', selectedMonth.trim());
-    }
-
-    let { data, error } = await query;
-
-    // Agar bazada notes ustuni hali mavjud bo'lmasa, xatoliksiz notes ustunisiz yuklash
-    if (error && error.message && error.message.toLowerCase().includes('notes')) {
-      let fallbackQuery = supabase
+    const runQuery = async (selectFields) => {
+      let query = supabase
         .from('payments')
-        .select(`
-          id, amount, date, month, payment_method, created_at,
-          students (id, name, phone)
-        `)
+        .select(selectFields)
         .order('date', { ascending: false });
 
       if (branchId) {
-        fallbackQuery = fallbackQuery.eq('branch_id', branchId);
+        query = query.or(`branch_id.eq.${branchId},branch_id.is.null`);
       }
 
       if (selectedMonth && selectedMonth.trim() !== '') {
-        fallbackQuery = fallbackQuery.eq('month', selectedMonth.trim());
+        query = query.eq('month', selectedMonth.trim());
       }
 
-      const fallbackRes = await fallbackQuery;
-      if (fallbackRes.error) throw new Error(fallbackRes.error.message);
-      data = fallbackRes.data;
+      return query;
+    };
+
+    let { data, error } = await runQuery(`
+      id, amount, date, month, payment_method, receipt_image, notes, created_at,
+      students (id, name, phone)
+    `);
+
+    // Agar bazada receipt_image yoki notes ustuni hali mavjud bo'lmasa, xatoliksiz yuklash
+    if (error && error.message) {
+      const msg = error.message.toLowerCase();
+      if (msg.includes('receipt_image') || msg.includes('notes')) {
+        const cols = [
+          'id', 'amount', 'date', 'month', 'payment_method', 'created_at',
+          ...(msg.includes('receipt_image') ? [] : ['receipt_image']),
+          ...(msg.includes('notes') ? [] : ['notes']),
+          'students (id, name, phone)'
+        ].join(', ');
+        const fallbackRes = await runQuery(cols);
+        if (fallbackRes.error && fallbackRes.error.message && (fallbackRes.error.message.toLowerCase().includes('receipt_image') || fallbackRes.error.message.toLowerCase().includes('notes'))) {
+          const minRes = await runQuery('id, amount, date, month, payment_method, created_at, students (id, name, phone)');
+          if (minRes.error) throw new Error(minRes.error.message);
+          data = minRes.data;
+        } else if (fallbackRes.error) {
+          throw new Error(fallbackRes.error.message);
+        } else {
+          data = fallbackRes.data;
+        }
+      } else {
+        throw new Error(error.message);
+      }
     } else if (error) {
       throw new Error(error.message);
     }
@@ -1075,6 +1082,7 @@ export const api = {
       date: p.date,
       month: p.month,
       payment_method: p.payment_method || 'naqd',
+      receipt_image: p.receipt_image || '',
       notes: p.notes || '',
       student_id: p.students?.id,
       student_name: p.students?.name || 'Noma\'lum o\'quvchi',
@@ -1082,16 +1090,17 @@ export const api = {
     }));
   },
 
-  createPayment: async ({ student_id, amount, date, month, payment_method, notes }) => {
+  createPayment: async ({ student_id, amount, date, month, payment_method, receipt_image = '', notes }) => {
     checkSupabase();
     const branchId = getCurrentAdminBranchId();
     const cleanAmount = parseCleanNumber(amount);
     const cleanDate = date || getLocalDateString();
     const cleanMonth = month || getLocalMonthString(new Date(cleanDate));
     const cleanMethod = payment_method || 'naqd';
+    const cleanReceipt = cleanMethod === 'karta' ? (receipt_image || '') : '';
     const cleanNotes = notes ? notes.trim() : null;
 
-    const basePayload = {
+    const payload = {
       student_id: Number(student_id),
       amount: cleanAmount,
       date: cleanDate,
@@ -1099,61 +1108,42 @@ export const api = {
       payment_method: cleanMethod
     };
     if (branchId) {
-      basePayload.branch_id = branchId;
+      payload.branch_id = branchId;
+    }
+    if (cleanNotes) {
+      payload.notes = cleanNotes;
+    }
+    if (cleanReceipt) {
+      payload.receipt_image = cleanReceipt;
     }
 
-    let data = null;
-    let error = null;
+    const fullSelect = `
+      id, amount, date, month, payment_method, receipt_image, notes,
+      students (id, name, phone)
+    `;
 
-    // 1. Agar izoh kiritilgan bo'lsa, notes bilan urinib ko'rish
-    if (cleanNotes) {
-      const res = await supabase
-        .from('payments')
-        .insert([{ ...basePayload, notes: cleanNotes }])
-        .select(`
-          id, amount, date, month, payment_method, notes,
-          students (id, name, phone)
-        `)
-        .single();
+    let { data, error } = await supabase
+      .from('payments')
+      .insert([payload])
+      .select(fullSelect)
+      .single();
 
-      if (res.error && res.error.message && res.error.message.toLowerCase().includes('notes')) {
-        // Agar bazada notes ustuni hali yaratilmagan bo'lsa, notes-siz xavfsiz insert qilish
-        const retry = await supabase
-          .from('payments')
-          .insert([basePayload])
-          .select(`
-            id, amount, date, month, payment_method,
-            students (id, name, phone)
-          `)
-          .single();
-        data = retry.data;
-        error = retry.error;
-      } else {
-        data = res.data;
-        error = res.error;
+    if (error && error.message) {
+      const msg = error.message.toLowerCase();
+      if (msg.includes('receipt_image') && cleanReceipt) {
+        throw new Error("Supabase'da payments.receipt_image ustuni yo'q. SQL Editor'da: ALTER TABLE public.payments ADD COLUMN IF NOT EXISTS receipt_image TEXT; buyrug'ini ishga tushiring.");
       }
-    } else {
-      // notes bo'lmasa to'g'ridan-to'g'ri insert qilish
-      const res = await supabase
-        .from('payments')
-        .insert([basePayload])
-        .select(`
-          id, amount, date, month, payment_method,
-          students (id, name, phone)
-        `)
-        .single();
-
-      if (res.error && res.error.message && res.error.message.toLowerCase().includes('notes')) {
+      if (msg.includes('receipt_image') || msg.includes('notes')) {
+        const fallbackPayload = { ...payload };
+        if (msg.includes('receipt_image')) delete fallbackPayload.receipt_image;
+        if (msg.includes('notes')) delete fallbackPayload.notes;
         const retry = await supabase
           .from('payments')
-          .insert([basePayload])
-          .select()
+          .insert([fallbackPayload])
+          .select('id, amount, date, month, payment_method, students (id, name, phone)')
           .single();
         data = retry.data;
         error = retry.error;
-      } else {
-        data = res.data;
-        error = res.error;
       }
     }
 
@@ -1165,6 +1155,7 @@ export const api = {
       date: data.date,
       month: data.month,
       payment_method: data.payment_method || 'naqd',
+      receipt_image: data.receipt_image || '',
       notes: data.notes || '',
       student_id: data.students?.id,
       student_name: data.students?.name || 'Noma\'lum o\'quvchi',

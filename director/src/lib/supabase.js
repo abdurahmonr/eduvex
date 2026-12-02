@@ -311,7 +311,7 @@ export async function fetchDirectorDashboardStats(branchId = 'all') {
     let grQuery = supabase.from('groups').select('id, branch_id', { count: 'exact' });
     let ldQuery = supabase.from('leads').select('id, status, branch_id');
     let recentPayQuery = supabase.from('payments').select(`
-      id, amount, month, date, payment_method, created_at, branch_id,
+      id, amount, month, date, payment_method, receipt_image, notes, created_at, branch_id,
       students (id, name, phone)
     `).order('id', { ascending: false }).limit(10);
     let enrQuery = supabase.from('enrollments').select(`
@@ -330,9 +330,25 @@ export async function fetchDirectorDashboardStats(branchId = 'all') {
       expQuery = expQuery.or(bFilter);
     }
 
-    const [payRes, stRes, grRes, ldRes, recentPayRes, enrRes, expRes] = await Promise.all([
+    const [payRes, stRes, grRes, ldRes, recentPayResInitial, enrRes, expRes] = await Promise.all([
       payQuery, stQuery, grQuery, ldQuery, recentPayQuery, enrQuery, expQuery
     ]);
+
+    let recentPayRes = recentPayResInitial;
+    if (recentPayRes.error && recentPayRes.error.message && (
+      recentPayRes.error.message.toLowerCase().includes('receipt_image') ||
+      recentPayRes.error.message.toLowerCase().includes('notes')
+    )) {
+      let fallbackRecent = supabase.from('payments').select(`
+        id, amount, month, date, payment_method, created_at, branch_id,
+        students (id, name, phone)
+      `).order('id', { ascending: false }).limit(10);
+      if (isSpecificBranch) {
+        const bFilter = branchNum === 1 ? `branch_id.eq.1,branch_id.is.null` : `branch_id.eq.${branchNum}`;
+        fallbackRecent = fallbackRecent.or(bFilter);
+      }
+      recentPayRes = await fallbackRecent;
+    }
 
     // 1. Joriy oydagi jami tushum va xarajat
     const monthlyRevenue = (payRes.data || []).reduce((acc, p) => acc + Number(p.amount || 0), 0);
@@ -381,7 +397,8 @@ export async function fetchDirectorDashboardStats(branchId = 'all') {
       month: p.month,
       date: p.date,
       payment_method: p.payment_method || 'naqd',
-      notes: p.notes,
+      receipt_image: p.receipt_image || '',
+      notes: p.notes || '',
       created_at: p.created_at
     }));
 
@@ -413,36 +430,46 @@ export async function fetchDirectorFinances(branchId = 'all') {
   const branchNum = Number(branchId);
 
   try {
-    let query = supabase
-      .from('payments')
-      .select(`
-        id, amount, month, date, payment_method, notes, created_at, branch_id,
-        students (id, name, phone)
-      `)
-      .order('id', { ascending: false });
-
-    if (isSpecificBranch) {
-      const bFilter = branchNum === 1 ? `branch_id.eq.1,branch_id.is.null` : `branch_id.eq.${branchNum}`;
-      query = query.or(bFilter);
-    }
-
-    let { data, error } = await query;
-
-    if (error && error.message && error.message.toLowerCase().includes('notes')) {
-      let fallback = supabase
+    const runFinancesQuery = async (selectFields) => {
+      let query = supabase
         .from('payments')
-        .select(`
-          id, amount, month, date, payment_method, created_at, branch_id,
-          students (id, name, phone)
-        `)
+        .select(selectFields)
         .order('id', { ascending: false });
+
       if (isSpecificBranch) {
         const bFilter = branchNum === 1 ? `branch_id.eq.1,branch_id.is.null` : `branch_id.eq.${branchNum}`;
-        fallback = fallback.or(bFilter);
+        query = query.or(bFilter);
       }
-      const res = await fallback;
-      if (res.error) throw res.error;
-      data = res.data;
+
+      return query;
+    };
+
+    let { data, error } = await runFinancesQuery(`
+      id, amount, month, date, payment_method, receipt_image, notes, created_at, branch_id,
+      students (id, name, phone)
+    `);
+
+    if (error && error.message && (
+      error.message.toLowerCase().includes('receipt_image') ||
+      error.message.toLowerCase().includes('notes')
+    )) {
+      const msg = error.message.toLowerCase();
+      const cols = [
+        'id', 'amount', 'month', 'date', 'payment_method', 'created_at', 'branch_id',
+        ...(msg.includes('receipt_image') ? [] : ['receipt_image']),
+        ...(msg.includes('notes') ? [] : ['notes']),
+        'students (id, name, phone)'
+      ].join(', ');
+      const res = await runFinancesQuery(cols);
+      if (res.error && res.error.message && (res.error.message.toLowerCase().includes('receipt_image') || res.error.message.toLowerCase().includes('notes'))) {
+        const minRes = await runFinancesQuery('id, amount, month, date, payment_method, created_at, branch_id, students (id, name, phone)');
+        if (minRes.error) throw minRes.error;
+        data = minRes.data;
+      } else if (res.error) {
+        throw res.error;
+      } else {
+        data = res.data;
+      }
     } else if (error) {
       throw error;
     }
@@ -455,6 +482,7 @@ export async function fetchDirectorFinances(branchId = 'all') {
       month: p.month,
       date: p.date,
       payment_method: p.payment_method || 'naqd',
+      receipt_image: p.receipt_image || '',
       notes: p.notes || '',
       created_at: p.created_at
     }));

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { api, getLocalDateString, getLocalMonthString } from '../api/client';
+import { compressReceiptImage } from '../lib/image';
 import { useAuth } from '../context/AuthContext';
 import Modal from '../components/Modal';
 import ConfirmDialog from '../components/ConfirmDialog';
@@ -92,60 +93,20 @@ export default function Expenses() {
   }, [selectedMonth]);
 
   // Rasmni ixchamlashtirish va base64 ga o'tkazish
-  const handleImageUpload = (e) => {
+  const handleImageUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
-      setFormError('Faqat rasm fayllari (JPG, PNG, WebP) yuklanishi mumkin!');
-      return;
-    }
-
     setImageCompressing(true);
     setFormError('');
-
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const MAX_WIDTH = 1200;
-        const MAX_HEIGHT = 1200;
-        let width = img.width;
-        let height = img.height;
-
-        if (width > height) {
-          if (width > MAX_WIDTH) {
-            height *= MAX_WIDTH / width;
-            width = MAX_WIDTH;
-          }
-        } else {
-          if (height > MAX_HEIGHT) {
-            width *= MAX_HEIGHT / height;
-            height = MAX_HEIGHT;
-          }
-        }
-
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, width, height);
-
-        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
-        setFormData(prev => ({ ...prev, receipt_image: compressedDataUrl }));
-        setImageCompressing(false);
-      };
-      img.onerror = () => {
-        setFormError('Rasmni qayta ishlashda xatolik yuz berdi');
-        setImageCompressing(false);
-      };
-      img.src = event.target.result;
-    };
-    reader.onerror = () => {
-      setFormError('Faylni o\'qishda xatolik');
+    try {
+      const compressedDataUrl = await compressReceiptImage(file);
+      setFormData(prev => ({ ...prev, receipt_image: compressedDataUrl }));
+    } catch (err) {
+      setFormError(err.message || 'Rasmni qayta ishlashda xatolik yuz berdi');
+    } finally {
       setImageCompressing(false);
-    };
-    reader.readAsDataURL(file);
+    }
   };
 
   const openAddModal = () => {

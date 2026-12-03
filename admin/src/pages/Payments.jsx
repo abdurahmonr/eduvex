@@ -15,7 +15,11 @@ import {
   Wallet,
   Image as ImageIcon,
   UploadCloud,
-  Eye
+  Eye,
+  ChevronDown,
+  X,
+  Check,
+  Search
 } from 'lucide-react';
 
 export default function Payments() {
@@ -45,6 +49,11 @@ export default function Payments() {
   const [formError, setFormError] = useState('');
   const [viewingReceipt, setViewingReceipt] = useState(null);
   const fileInputRef = useRef(null);
+  const [studentSearch, setStudentSearch] = useState('');
+  const [isStudentDropdownOpen, setIsStudentDropdownOpen] = useState(false);
+  const [highlightedStudentIndex, setHighlightedStudentIndex] = useState(0);
+  const studentDropdownRef = useRef(null);
+  const studentInputRef = useRef(null);
 
   // O'chirish
   const [deleteTarget, setDeleteTarget] = useState(null);
@@ -80,6 +89,32 @@ export default function Payments() {
     loadData();
   }, [selectedMonth]);
 
+  useEffect(() => {
+    const handleOutsideClick = (e) => {
+      if (studentDropdownRef.current && !studentDropdownRef.current.contains(e.target)) {
+        setIsStudentDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, []);
+
+  const formatStudentLabel = (student) =>
+    student ? `${student.name}${student.phone ? ` (${student.phone})` : ''}` : '';
+
+  const selectedStudent = students.find((s) => String(s.id) === String(formData.student_id));
+  const normalizedStudentQuery = studentSearch.trim().toLowerCase();
+  const isExactSelectedLabel =
+    selectedStudent && studentSearch === formatStudentLabel(selectedStudent);
+  const filteredStudents =
+    !normalizedStudentQuery || isExactSelectedLabel
+      ? students
+      : students.filter((s) => {
+          const name = (s.name || '').toLowerCase();
+          const phone = (s.phone || '').toLowerCase();
+          return name.includes(normalizedStudentQuery) || phone.includes(normalizedStudentQuery);
+        });
+
   const handleImageUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -98,8 +133,13 @@ export default function Payments() {
   };
 
   const openPaymentModal = (defaultStudentId = '', defaultAmount = '') => {
+    const preselectedId = defaultStudentId ? String(defaultStudentId) : '';
+    const preselectedStudent = preselectedId
+      ? students.find((s) => String(s.id) === preselectedId)
+      : null;
+
     setFormData({
-      student_id: defaultStudentId || (students[0]?.id ? String(students[0].id) : ''),
+      student_id: preselectedId,
       amount: defaultAmount ? String(defaultAmount) : '',
       date: getLocalDateString(),
       month: selectedMonth,
@@ -107,8 +147,57 @@ export default function Payments() {
       receipt_image: '',
       notes: ''
     });
+    setStudentSearch(formatStudentLabel(preselectedStudent));
+    setIsStudentDropdownOpen(false);
+    setHighlightedStudentIndex(0);
     setFormError('');
     setIsModalOpen(true);
+  };
+
+  const handleSelectStudent = (student) => {
+    setFormData((prev) => ({ ...prev, student_id: String(student.id) }));
+    setStudentSearch(formatStudentLabel(student));
+    setIsStudentDropdownOpen(false);
+    setHighlightedStudentIndex(0);
+  };
+
+  const handleStudentInputChange = (e) => {
+    const nextValue = e.target.value;
+    setStudentSearch(nextValue);
+    setFormData((prev) => (prev.student_id ? { ...prev, student_id: '' } : prev));
+    setIsStudentDropdownOpen(true);
+    setHighlightedStudentIndex(0);
+  };
+
+  const handleStudentInputKeyDown = (e) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (!isStudentDropdownOpen) {
+        setIsStudentDropdownOpen(true);
+        return;
+      }
+      setHighlightedStudentIndex((prev) =>
+        filteredStudents.length ? (prev + 1) % filteredStudents.length : 0
+      );
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!isStudentDropdownOpen) {
+        setIsStudentDropdownOpen(true);
+        return;
+      }
+      setHighlightedStudentIndex((prev) =>
+        filteredStudents.length ? (prev - 1 + filteredStudents.length) % filteredStudents.length : 0
+      );
+    } else if (e.key === 'Enter' && isStudentDropdownOpen) {
+      if (filteredStudents[highlightedStudentIndex]) {
+        e.preventDefault();
+        handleSelectStudent(filteredStudents[highlightedStudentIndex]);
+      }
+    } else if (e.key === 'Escape' && isStudentDropdownOpen) {
+      e.preventDefault();
+      e.stopPropagation();
+      setIsStudentDropdownOpen(false);
+    }
   };
 
   const handleSavePayment = async (e) => {
@@ -427,23 +516,102 @@ export default function Payments() {
             </div>
           )}
 
-          <div>
+          <div ref={studentDropdownRef} className="relative">
             <label className="block text-xs font-medium text-stone-700 mb-1">
               O'quvchini tanlang *
             </label>
-            <select
-              required
-              value={formData.student_id}
-              onChange={(e) => setFormData({ ...formData, student_id: e.target.value })}
-              className="w-full px-3 py-2 bg-white border border-stone-200 rounded-md text-xs focus:outline-none focus:border-[#1B4332] focus:ring-1 focus:ring-[#1B4332]/20 text-stone-900 cursor-pointer"
-            >
-              <option value="">O'quvchini tanlang...</option>
-              {students.map(s => (
-                <option key={s.id} value={s.id}>
-                  {s.name} ({s.phone})
-                </option>
-              ))}
-            </select>
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.5} />
+              <input
+                ref={studentInputRef}
+                type="text"
+                value={studentSearch}
+                onChange={handleStudentInputChange}
+                onFocus={() => setIsStudentDropdownOpen(true)}
+                onClick={() => setIsStudentDropdownOpen(true)}
+                onKeyDown={handleStudentInputKeyDown}
+                placeholder="O'quvchi ismi yoki telefonini yozing..."
+                autoComplete="off"
+                aria-expanded={isStudentDropdownOpen}
+                aria-autocomplete="list"
+                className="w-full pl-8 pr-14 py-2 bg-white border border-stone-200 rounded-md text-xs focus:outline-none focus:border-[#1B4332] focus:ring-1 focus:ring-[#1B4332]/20 text-stone-900 placeholder:text-stone-400"
+              />
+              <div className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-0.5">
+                {studentSearch && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStudentSearch('');
+                      setFormData((prev) => ({ ...prev, student_id: '' }));
+                      setIsStudentDropdownOpen(true);
+                      setHighlightedStudentIndex(0);
+                      studentInputRef.current?.focus();
+                    }}
+                    className="p-1 text-stone-400 hover:text-stone-700 rounded transition-colors cursor-pointer"
+                    title="Tozalash"
+                  >
+                    <X className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsStudentDropdownOpen((prev) => !prev);
+                    studentInputRef.current?.focus();
+                  }}
+                  className="p-1 text-stone-400 hover:text-stone-700 rounded transition-colors cursor-pointer"
+                  title="Ro'yxatni ochish"
+                >
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform ${isStudentDropdownOpen ? 'rotate-180' : ''}`}
+                    strokeWidth={1.5}
+                  />
+                </button>
+              </div>
+            </div>
+
+            {isStudentDropdownOpen && (
+              <div className="absolute left-0 right-0 top-full mt-1 z-30 bg-white border border-stone-200 rounded-md shadow-lg max-h-52 overflow-y-auto py-1">
+                {filteredStudents.length === 0 ? (
+                  <div className="px-3 py-2.5 text-xs text-stone-400 text-center">
+                    O'quvchi topilmadi
+                  </div>
+                ) : (
+                  filteredStudents.map((s, idx) => {
+                    const isSelected = String(s.id) === String(formData.student_id);
+                    const isHighlighted = idx === highlightedStudentIndex;
+                    return (
+                      <button
+                        key={s.id}
+                        type="button"
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          handleSelectStudent(s);
+                        }}
+                        onMouseEnter={() => setHighlightedStudentIndex(idx)}
+                        className={`w-full px-3 py-2 text-left text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                          isSelected
+                            ? 'bg-[#1B4332]/10 text-[#1B4332] font-medium'
+                            : isHighlighted
+                            ? 'bg-stone-100 text-stone-900'
+                            : 'text-stone-700 hover:bg-stone-50'
+                        }`}
+                      >
+                        <div className="min-w-0 flex-1 flex items-center justify-between gap-2">
+                          <span className="truncate font-medium">{s.name}</span>
+                          {s.phone && (
+                            <span className="text-[11px] text-stone-400 font-mono tabular-nums shrink-0">
+                              {s.phone}
+                            </span>
+                          )}
+                        </div>
+                        {isSelected && <Check className="w-3.5 h-3.5 text-[#1B4332] shrink-0" strokeWidth={2} />}
+                      </button>
+                    );
+                  })
+                )}
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-2 gap-3">

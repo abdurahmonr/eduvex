@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../api/client';
+import { copyToClipboard } from '../lib/clipboard';
 import Modal from '../components/Modal';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { 
@@ -15,7 +16,9 @@ import {
   User, 
   Eye, 
   EyeOff, 
-  Lock 
+  Lock,
+  Copy,
+  Check
 } from 'lucide-react';
 
 export default function Teachers() {
@@ -34,6 +37,7 @@ export default function Teachers() {
     password: ''
   });
   const [showPassword, setShowPassword] = useState(false);
+  const [copiedKey, setCopiedKey] = useState(null);
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -45,6 +49,23 @@ export default function Teachers() {
   const showAlert = (message, type = 'success') => {
     setAlertMsg({ message, type });
     setTimeout(() => setAlertMsg(null), 4000);
+  };
+
+  const copyFieldValue = async (value, key, label) => {
+    if (!value) {
+      showAlert(`${label} kiritilmagan`, 'error');
+      return;
+    }
+    const ok = await copyToClipboard(value);
+    if (!ok) {
+      showAlert('Nusxalashda xatolik yuz berdi', 'error');
+      return;
+    }
+    setCopiedKey(key);
+    setTimeout(() => {
+      setCopiedKey((prev) => (prev === key ? null : prev));
+    }, 2500);
+    showAlert(`${label} nusxalandi!`);
   };
 
   const fetchTeachers = async () => {
@@ -234,13 +255,43 @@ export default function Teachers() {
                     </td>
                     <td className="px-4 py-3.5 whitespace-nowrap">
                       <div className="space-y-0.5">
-                        <div className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-stone-100 text-stone-800 font-mono text-[11px] border border-stone-200/70">
-                          <User className="w-3 h-3 text-stone-500" strokeWidth={1.5} />
-                          <span>{teacher.login || '—'}</span>
+                        <div className="flex items-center gap-1.5">
+                          <div className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-stone-100 text-stone-800 font-mono text-[11px] border border-stone-200/70">
+                            <User className="w-3 h-3 text-stone-500" strokeWidth={1.5} />
+                            <span>{teacher.login || '—'}</span>
+                          </div>
+                          {teacher.login && (
+                            <button
+                              type="button"
+                              onClick={() => copyFieldValue(teacher.login, `t-login-${teacher.id}`, 'Login')}
+                              title="Loginni nusxalash"
+                              className="text-stone-400 hover:text-[#1B4332] cursor-pointer inline-flex items-center"
+                            >
+                              {copiedKey === `t-login-${teacher.id}` ? (
+                                <Check className="w-3 h-3 text-emerald-600" />
+                              ) : (
+                                <Copy className="w-3 h-3" />
+                              )}
+                            </button>
+                          )}
                         </div>
                         {teacher.password && (
-                          <div className="text-[10px] text-stone-400 font-mono">
-                            Parol: <span className="text-stone-600 font-medium">{teacher.password}</span>
+                          <div className="flex items-center gap-1.5 text-[10px] text-stone-400 font-mono">
+                            <span>
+                              Parol: <span className="text-stone-600 font-medium">{teacher.password}</span>
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => copyFieldValue(teacher.password, `t-pass-${teacher.id}`, 'Parol')}
+                              title="Parolni nusxalash"
+                              className="text-stone-400 hover:text-[#1B4332] cursor-pointer inline-flex items-center"
+                            >
+                              {copiedKey === `t-pass-${teacher.id}` ? (
+                                <Check className="w-3 h-3 text-emerald-600" />
+                              ) : (
+                                <Copy className="w-3 h-3" />
+                              )}
+                            </button>
                           </div>
                         )}
                       </div>
@@ -352,8 +403,22 @@ export default function Teachers() {
                     placeholder="Masalan: javohir_ustoz"
                     value={formData.login}
                     onChange={(e) => setFormData({ ...formData, login: e.target.value })}
-                    className="w-full pl-9 pr-3 py-2 bg-white border border-stone-200 rounded-md text-xs focus:outline-none focus:border-[#1B4332] focus:ring-1 focus:ring-[#1B4332]/20 text-stone-900 font-mono"
+                    className="w-full pl-9 pr-9 py-2 bg-white border border-stone-200 rounded-md text-xs focus:outline-none focus:border-[#1B4332] focus:ring-1 focus:ring-[#1B4332]/20 text-stone-900 font-mono"
                   />
+                  {formData.login && (
+                    <button
+                      type="button"
+                      onClick={() => copyFieldValue(formData.login, 't-modal-login', 'Login')}
+                      title="Loginni nusxalash"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-[#1B4332] cursor-pointer"
+                    >
+                      {copiedKey === 't-modal-login' ? (
+                        <Check className="w-3.5 h-3.5 text-emerald-600" />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5" />
+                      )}
+                    </button>
+                  )}
                 </div>
               </div>
 
@@ -370,15 +435,31 @@ export default function Teachers() {
                     placeholder="••••••••"
                     value={formData.password}
                     onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                    className="w-full pl-9 pr-9 py-2 bg-white border border-stone-200 rounded-md text-xs focus:outline-none focus:border-[#1B4332] focus:ring-1 focus:ring-[#1B4332]/20 text-stone-900 font-mono"
+                    className="w-full pl-9 pr-16 py-2 bg-white border border-stone-200 rounded-md text-xs focus:outline-none focus:border-[#1B4332] focus:ring-1 focus:ring-[#1B4332]/20 text-stone-900 font-mono"
                   />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 cursor-pointer"
-                  >
-                    {showPassword ? <EyeOff className="w-4 h-4" strokeWidth={1.5} /> : <Eye className="w-4 h-4" strokeWidth={1.5} />}
-                  </button>
+                  <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
+                    {formData.password && (
+                      <button
+                        type="button"
+                        onClick={() => copyFieldValue(formData.password, 't-modal-pass', 'Parol')}
+                        title="Parolni nusxalash"
+                        className="text-stone-400 hover:text-[#1B4332] cursor-pointer"
+                      >
+                        {copiedKey === 't-modal-pass' ? (
+                          <Check className="w-3.5 h-3.5 text-emerald-600" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="text-stone-400 hover:text-stone-600 cursor-pointer"
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" strokeWidth={1.5} /> : <Eye className="w-4 h-4" strokeWidth={1.5} />}
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>

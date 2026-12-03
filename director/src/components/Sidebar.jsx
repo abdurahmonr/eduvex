@@ -152,7 +152,7 @@ export default function Sidebar({ currentTab, setCurrentTab, mobileOpen = false,
           </p>
           <div className="space-y-0.5">
             <a
-              href="http://localhost:3000"
+              href="https://teacherlanding.vercel.app"
               target="_blank"
               rel="noreferrer"
               className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs text-stone-600 hover:text-stone-900 hover:bg-stone-50 transition-colors group"
@@ -165,7 +165,7 @@ export default function Sidebar({ currentTab, setCurrentTab, mobileOpen = false,
             </a>
 
             <a
-              href="http://localhost:3001"
+              href="https://teachert-admin.vercel.app"
               target="_blank"
               rel="noreferrer"
               className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs text-stone-600 hover:text-stone-900 hover:bg-stone-50 transition-colors group"
@@ -178,7 +178,7 @@ export default function Sidebar({ currentTab, setCurrentTab, mobileOpen = false,
             </a>
 
             <a
-              href="http://localhost:3003"
+              href="https://teachera-teach.vercel.app"
               target="_blank"
               rel="noreferrer"
               className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs text-stone-600 hover:text-stone-900 hover:bg-stone-50 transition-colors group"

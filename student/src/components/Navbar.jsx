@@ -1,5 +1,5 @@
 import React from 'react';
-import { LogOut, Key, GraduationCap } from 'lucide-react';
+import { LogOut, Key } from 'lucide-react';
 
 export default function Navbar({ pageTitle, student, onLogout, onOpenChangePassword }) {
   const initial = student?.name ? student.name.charAt(0).toUpperCase() : 'O';
@@ -8,10 +8,12 @@ export default function Navbar({ pageTitle, student, onLogout, onOpenChangePassw
     <header className="h-14 bg-white border-b border-stone-200/90 px-3 sm:px-6 flex items-center justify-between shrink-0 select-none sticky top-0 z-30">
       <div className="flex items-center gap-2 sm:gap-3 min-w-0">
         <div className="md:hidden flex items-center gap-2 shrink-0">
-          <div className="w-7 h-7 rounded-md bg-[#1B4332] text-white flex items-center justify-center font-bold text-xs shadow-xs">
-            <GraduationCap className="w-4 h-4" strokeWidth={1.5} />
-          </div>
-          <span className="font-semibold text-stone-900 text-xs tracking-tight">student</span>
+          <img
+            src="/logo.png"
+            alt="Teacher Asqar"
+            className="w-7 h-7 rounded-md object-cover shadow-xs shrink-0"
+          />
+          <span className="font-semibold text-stone-900 text-xs tracking-tight">Teacher Asqar</span>
         </div>
 
         <h2 className="hidden md:block text-xs font-semibold tracking-tight text-stone-900 uppercase tracking-wider truncate">

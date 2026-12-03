@@ -9,7 +9,6 @@ import {
   UserCheck, 
   CalendarCheck, 
   CreditCard, 
-  School,
   ExternalLink,
   Globe,
   TrendingDown,
@@ -70,11 +69,14 @@ export default function Sidebar({ currentTab, setCurrentTab, mobileOpen = false,
             onClick={() => setMobileOpen && setMobileOpen(false)}
             className="flex items-center gap-2.5 hover:bg-stone-50/70 transition-colors"
           >
-            <div className="w-7 h-7 rounded-md bg-[#1B4332] text-white flex items-center justify-center shadow-xs">
-              <School className="w-4 h-4" strokeWidth={1.5} />
-            </div>
-            <div className="flex items-center gap-1.5">
-              <h1 className="font-semibold text-stone-900 text-xs tracking-tight">admin</h1>
+            <img
+              src="/logo.png"
+              alt="Teacher Asqar"
+              className="w-8 h-8 rounded-md object-cover shadow-xs shrink-0"
+            />
+            <div className="leading-tight">
+              <h1 className="font-semibold text-stone-900 text-xs tracking-tight">Teacher Asqar</h1>
+              <span className="text-[10px] text-stone-400 font-medium">Admin Paneli</span>
             </div>
           </NavLink>
 
@@ -173,7 +175,7 @@ export default function Sidebar({ currentTab, setCurrentTab, mobileOpen = false,
 
       {/* Footer Info */}
       <div className="p-3 border-t border-stone-200/90 text-center shrink-0">
-        <p className="text-[11px] text-stone-400 font-mono">© 2026 admin</p>
+        <p className="text-[11px] text-stone-400 font-mono">© 2026 Teacher Asqar</p>
       </div>
     </aside>
   </>

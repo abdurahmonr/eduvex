@@ -185,14 +185,16 @@ export default function App() {
         <div className="w-full max-w-sm">
           {/* Logo va Sarlavha */}
           <div className="text-center mb-6">
-            <div className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-[#1B4332] text-white mb-3 shadow-xs">
-              <GraduationCap className="w-5 h-5" strokeWidth={1.5} />
-            </div>
+            <img
+              src="/logo.png"
+              alt="Teacher Asqar logosi"
+              className="w-12 h-12 rounded-xl object-cover shadow-xs mx-auto mb-3"
+            />
             <h1 className="text-base font-semibold text-stone-900 tracking-tight">
-              student
+              Teacher Asqar
             </h1>
             <p className="text-xs text-stone-500 mt-1">
-              Kelajak Ta'lim — Shaxsiy ta'lim monitoringi
+              O'quvchi kabineti — Shaxsiy ta'lim monitoringi
             </p>
           </div>
 

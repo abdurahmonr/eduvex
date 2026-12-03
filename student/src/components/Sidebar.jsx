@@ -6,7 +6,6 @@ import {
   CalendarCheck, 
   CreditCard, 
   User, 
-  GraduationCap, 
   CheckCircle2
 } from 'lucide-react';
 
@@ -33,11 +32,14 @@ export default function Sidebar({ stats = {} }) {
       {/* Brand Logo */}
       <div className="h-14 flex items-center gap-2.5 px-4 border-b border-stone-200/90 shrink-0">
         <NavLink to="/dashboard" className="flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded-md bg-[#1B4332] text-white flex items-center justify-center shadow-xs">
-            <GraduationCap className="w-4 h-4" strokeWidth={1.5} />
-          </div>
-          <div className="flex items-center gap-1.5">
-            <h1 className="font-semibold text-stone-900 text-xs tracking-tight">student</h1>
+          <img
+            src="/logo.png"
+            alt="Teacher Asqar"
+            className="w-8 h-8 rounded-md object-cover shadow-xs shrink-0"
+          />
+          <div className="leading-tight">
+            <h1 className="font-semibold text-stone-900 text-xs tracking-tight">Teacher Asqar</h1>
+            <span className="text-[10px] text-stone-400 font-medium">O'quvchi Kabineti</span>
           </div>
         </NavLink>
       </div>
@@ -80,7 +82,7 @@ export default function Sidebar({ stats = {} }) {
         <div className="p-2.5 bg-[#FAF9F6] rounded-md border border-stone-200/60 space-y-1">
           <div className="flex items-center gap-1.5 text-stone-900 font-medium text-[11px]">
             <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-            <span>Kelajak Ta'lim CRM</span>
+            <span>Teacher Asqar CRM</span>
           </div>
           <p className="text-[10px] text-stone-500 leading-normal">
             Davomat va to'lovlar doimiy onlayn sinxronlanadi.

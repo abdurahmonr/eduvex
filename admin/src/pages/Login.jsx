@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { School, Lock, Mail, AlertCircle, ArrowRight } from 'lucide-react';
+import { Lock, Mail, AlertCircle, ArrowRight } from 'lucide-react';
 import { saveCredentialToBrowser } from '../lib/session';
 
 export default function Login() {
@@ -33,11 +33,13 @@ export default function Login() {
       <div className="w-full max-w-sm">
         {/* Logo va sarlavha */}
         <div className="text-center mb-6">
-          <div className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-[#1B4332] text-white mb-3 shadow-xs">
-            <School className="w-5 h-5" strokeWidth={1.5} />
-          </div>
-          <h1 className="text-base font-semibold text-stone-900 tracking-tight">O'quv Markazi ERP & CRM</h1>
-          <p className="text-xs text-stone-500 mt-0.5">Administrator paneli (admin.sayt.uz)</p>
+          <img
+            src="/logo.png"
+            alt="Teacher Asqar logosi"
+            className="w-12 h-12 rounded-xl object-cover shadow-xs mx-auto mb-3"
+          />
+          <h1 className="text-base font-semibold text-stone-900 tracking-tight">Teacher Asqar — ERP & CRM</h1>
+          <p className="text-xs text-stone-500 mt-0.5">Administrator paneli • Urgut</p>
         </div>
 
         {/* Form Card */}
@@ -105,7 +107,7 @@ export default function Login() {
           </form>
 
           <div className="mt-5 pt-4 border-t border-stone-100 text-center text-[11px] text-stone-400">
-            <span>Kelajak Ta'lim &bull; Admin Paneli</span>
+            <span>Teacher Asqar &bull; Admin Paneli</span>
           </div>
         </div>
       </div>

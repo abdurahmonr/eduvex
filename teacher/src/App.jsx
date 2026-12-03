@@ -832,11 +832,13 @@ export default function App() {
       <div className="min-h-screen bg-[#FAF9F6] flex items-center justify-center p-4 font-sans text-stone-900">
         <div className="w-full max-w-sm">
           <div className="text-center mb-6">
-            <div className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-[#1B4332] text-white mb-3 shadow-xs">
-              <GraduationCap className="w-5 h-5" strokeWidth={1.5} />
-            </div>
-            <h1 className="text-lg font-semibold text-stone-900 tracking-tight">teacher</h1>
-            <p className="text-xs text-stone-500 mt-0.5 font-mono">ustoz.sayt.uz</p>
+            <img
+              src="/logo.png"
+              alt="Teacher Asqar logosi"
+              className="w-12 h-12 rounded-xl object-cover shadow-xs mx-auto mb-3"
+            />
+            <h1 className="text-lg font-semibold text-stone-900 tracking-tight">Teacher Asqar</h1>
+            <p className="text-xs text-stone-500 mt-0.5">Ustoz kabineti • Urgut</p>
           </div>
 
           <div className="bg-white rounded-lg border border-stone-200/90 p-6 shadow-xs">
@@ -900,7 +902,7 @@ export default function App() {
             </form>
 
             <div className="mt-4 pt-3 border-t border-stone-100 text-center text-[11px] text-stone-400">
-              <span>Kelajak Ta'lim • Ustoz Portali</span>
+              <span>Teacher Asqar • Ustoz Portali</span>
             </div>
           </div>
         </div>

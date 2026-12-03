@@ -130,7 +130,7 @@ export default function Students() {
 
   const copyStudentCredentials = async (login, password, key = null) => {
     if (!login && !password) return;
-    const text = `Talaba Shaxsiy Kabineti (https://teachera-stu.vercel.app)\nLogin: ${login || '—'}\nParol: ${password || '—'}`;
+    const text = `Login: ${login || '—'}\nParol: ${password || '—'}`;
     const ok = await copyToClipboard(text);
     if (!ok) {
       showAlert('Nusxalashda xatolik yuz berdi', 'error');

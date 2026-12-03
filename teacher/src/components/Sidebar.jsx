@@ -62,7 +62,7 @@ export default function Sidebar({ currentTab, setCurrentTab, mobileOpen = false,
             <img
               src="/logo.png"
               alt="Teacher Asqar"
-              className="w-8 h-8 rounded-md object-cover shadow-xs shrink-0"
+              className="w-8 h-8 object-contain shrink-0"
             />
             <div className="leading-tight">
               <h1 className="font-semibold text-stone-900 text-xs tracking-tight">Teacher Asqar</h1>

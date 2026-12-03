@@ -142,7 +142,7 @@ export default function App() {
             <img
               src="/logo.png"
               alt="Teacher Asqar logosi"
-              className="w-9 h-9 rounded-md object-cover shadow-xs shrink-0"
+              className="w-9 h-9 object-contain shrink-0"
             />
             <div>
               <span className="text-sm font-semibold text-stone-900 tracking-tight block leading-tight">TEACHER ASQAR</span>
@@ -356,7 +356,7 @@ export default function App() {
                 <img
                   src="/logo.png"
                   alt="Teacher Asqar markazi logosi"
-                  className="w-12 h-12 rounded-lg object-cover shadow-xs shrink-0"
+                  className="w-12 h-12 object-contain shrink-0"
                 />
                 <div>
                   <p className="text-xs font-medium uppercase tracking-wider text-stone-500">Markaz haqida</p>
@@ -586,7 +586,7 @@ export default function App() {
             <img
               src="/logo.png"
               alt="Teacher Asqar logosi"
-              className="w-6 h-6 rounded object-cover shrink-0"
+              className="w-6 h-6 object-contain shrink-0"
             />
             <span className="font-medium text-stone-900">Teacher Asqar O'quv Markazi • Urgut</span>
           </div>

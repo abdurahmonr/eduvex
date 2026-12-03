@@ -36,7 +36,7 @@ export default function Login() {
           <img
             src="/logo.png"
             alt="Teacher Asqar logosi"
-            className="w-12 h-12 rounded-xl object-cover shadow-xs mx-auto mb-3"
+            className="w-12 h-12 object-contain mx-auto mb-3"
           />
           <h1 className="text-base font-semibold text-stone-900 tracking-tight">Teacher Asqar — ERP & CRM</h1>
           <p className="text-xs text-stone-500 mt-0.5">Administrator paneli • Urgut</p>

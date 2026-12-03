@@ -1124,7 +1124,7 @@ export default function App() {
             <img
               src="/logo.png"
               alt="Teacher Asqar logosi"
-              className="w-12 h-12 rounded-xl object-cover shadow-xs mx-auto mb-3"
+              className="w-12 h-12 object-contain mx-auto mb-3"
             />
             <h1 className="text-lg font-semibold text-stone-900 tracking-tight">Teacher Asqar</h1>
             <p className="text-xs text-stone-500 mt-0.5">Direktor kabineti • Urgut</p>

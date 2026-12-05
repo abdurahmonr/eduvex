@@ -902,7 +902,7 @@ export default function App() {
             </form>
 
             <div className="mt-4 pt-3 border-t border-stone-100 text-center text-[11px] text-stone-400">
-              <span>Teacher Asqar • Ustoz Portali</span>
+              <span>Teacher Asqar • Teacher Panel</span>
             </div>
           </div>
         </div>

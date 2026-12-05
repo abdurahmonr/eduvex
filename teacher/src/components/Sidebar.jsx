@@ -66,7 +66,7 @@ export default function Sidebar({ currentTab, setCurrentTab, mobileOpen = false,
             />
             <div className="leading-tight">
               <h1 className="font-semibold text-stone-900 text-xs tracking-tight">Teacher Asqar</h1>
-              <span className="text-[10px] text-stone-400 font-medium">Ustoz Portali</span>
+              <span className="text-[10px] text-stone-400 font-medium">Teacher Panel</span>
             </div>
           </NavLink>
 
